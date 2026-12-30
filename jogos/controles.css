@@ -1,0 +1,40 @@
+/* Disposição comum dos controles abaixo do tabuleiro. */
+.directions {
+  display:grid;
+  grid-template-columns:repeat(3,auto);
+  grid-template-rows:repeat(2,auto);
+  justify-content:center;
+  gap:4px;
+  margin:10px 0 0;
+}
+.directions button {
+  min-width:44px;
+  min-height:40px;
+  margin:0;
+  padding:8px 14px;
+  font-size:18px;
+  touch-action:none;
+}
+.directions [data-dir="up"] {grid-column:2;grid-row:1}
+.directions [data-dir="left"] {grid-column:1;grid-row:2}
+.directions [data-dir="down"] {grid-column:2;grid-row:2}
+.directions [data-dir="right"] {grid-column:3;grid-row:2}
+#action {
+  width:100%;
+  min-height:40px;
+  margin:10px 0 0;
+  font-weight:bold;
+  touch-action:none;
+}
+.snake-hud {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  border-block:2px solid var(--game-dark);
+  padding:7px 0;
+  margin:10px 0;
+  font-size:13px;
+  font-weight:bold;
+}
+.snake-hud #reset {grid-column:2;margin:0;padding:6px 8px}
+.shortcut-help {text-align:center;font-size:11px;margin:8px 0 0;color:var(--game-dark)}

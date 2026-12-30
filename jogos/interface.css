@@ -1,0 +1,65 @@
+/* Cores da interface. Os tabuleiros continuam usando paleta.css. */
+:root {
+  --ui-background: #272d25;
+  --ui-shell: #a8b579;
+  --ui-surface: #a9bb75;
+  --ui-edge: #555f42;
+  --ui-frame: #354224;
+  --ui-shadow: #151b12;
+  --ui-highlight: #c0c995;
+  --ui-inset: #879b55;
+  --ui-text: #263519;
+  --ui-muted: #46562d;
+  --ui-line: #536236;
+  --ui-button: #91a35f;
+  --ui-button-highlight: #b9c888;
+  --ui-pressed: #819453;
+  --ui-focus: #28351a;
+  --ui-disabled: #a1ae79;
+  --ui-disabled-text: #53633d;
+  --ui-disabled-edge: #82915d;
+  --ui-active: #536436;
+  --ui-active-text: #d0dc9c;
+}
+
+body { background: var(--ui-background); color: var(--ui-text); }
+.phone {
+  background: var(--ui-shell);
+  border-color: var(--ui-edge);
+  box-shadow: inset 0 0 0 3px var(--ui-highlight), 0 8px 0 var(--ui-shadow);
+}
+main {
+  background: var(--ui-surface);
+  border-color: var(--ui-frame);
+  box-shadow: inset 0 0 16px var(--ui-inset);
+}
+.hud, .settings { border-color: var(--ui-line); }
+canvas { border-color: var(--ui-frame); }
+button:not(.cell), select {
+  color: var(--ui-text);
+  background: var(--ui-button);
+  border-color: var(--ui-muted);
+  box-shadow: inset 2px 2px var(--ui-button-highlight);
+}
+button:not(.cell):active {
+  background: var(--ui-pressed);
+  box-shadow: inset 2px 2px var(--ui-line);
+}
+select { box-shadow: none; }
+button.key.active {
+  background: var(--ui-active);
+  color: var(--ui-active-text);
+}
+select:disabled {
+  color: var(--ui-disabled-text);
+  background: var(--ui-disabled);
+  border-color: var(--ui-disabled-edge);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
+}
+button:focus-visible, select:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.help { color: var(--ui-muted); }
