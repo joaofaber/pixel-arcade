@@ -1,6 +1,6 @@
 # Sprites dos jogos
 
-Esta pasta reúne os desenhos usados pelos jogos. A lógica de movimento e de colisão permanece nos arquivos HTML.
+Esta pasta reúne os desenhos usados pelos jogos. A lógica de movimento e de colisão permanece nos arquivos JavaScript de cada jogo.
 
 - `frogger.js` contém o sapo, os veículos e as toras.
 - `space-invaders.js` contém as formas dos invasores e das naves.

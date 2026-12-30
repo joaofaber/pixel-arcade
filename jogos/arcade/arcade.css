@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--game-dark);color:var(--game-dark);font:16px Consolas,'Courier New',monospace}
+.phone{width:min(96vw,460px);margin:12px auto;padding:16px;background:var(--game-mid);border:5px solid var(--game-dark);border-radius:18px;box-shadow:inset 0 0 0 3px var(--game-light),0 8px var(--game-dark)}
+main{padding:10px;background:var(--game-light);border:4px solid var(--game-dark);box-shadow:inset 0 0 0 2px var(--game-mid)}
+h1{text-align:center;font-size:22px;letter-spacing:2px;margin:0 0 12px}
+.hud,.controls{display:flex;align-items:center;gap:6px}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;border-block:2px solid var(--game-dark);padding:7px 0;margin-bottom:10px;font-weight:bold;font-size:13px}
+.hud>:last-child{justify-self:end}
+.settings{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.settings label{flex:1;min-width:0;font-size:12px;font-weight:bold}
+.settings select{display:block;width:100%;font:inherit;border:2px solid var(--game-dark);padding:5px;margin-top:4px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:2px solid var(--game-dark);background:var(--game-mid);box-shadow:inset 2px 2px var(--game-light);padding:8px;font-weight:bold}
+button:active{box-shadow:inset 2px 2px var(--game-dark);background:var(--game-mid)}
+button:focus-visible{outline:2px solid var(--game-dark);outline-offset:2px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--game-dark);background:var(--game-light);touch-action:none}
+.controls{justify-content:center;margin-top:10px;flex-wrap:wrap}
+.controls button{min-width:44px;min-height:40px}
+.controls.tetris-controls{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:6px}
+.tetris-controls button:last-child{grid-column:1 / -1;width:100%}
+#action{width:100%;margin-top:10px}
+#status{font-size:13px;text-align:center;min-height:1.4em;margin:10px 0 0}
+.life-ships{display:inline-flex;align-items:center;gap:3px}
+.life-ships svg{width:17px;height:17px;shape-rendering:crispEdges}
+.help{text-align:center;font-size:11px;line-height:1.5;margin:5px 0;color:var(--game-dark)}
+[hidden]{display:none!important}

@@ -1,0 +1,20 @@
+reset();
+ArcadeAtalhos.instalar({
+ reiniciar:reset,
+ espaco(){
+  if(state!=='playing'){
+   start();return;
+  }
+  if(game==='impulso'){engines.impulso.press('fire');return}
+  if(game==='invaders'){setFireSource('keyboard',true);return}
+  if(game==='frogger'){engines.frogger.press('up');return}
+  down('fire');
+ }
+});
+if(game==='invaders'){
+ function animateIdleSky(){
+  if(state!=='playing')draw();
+  requestAnimationFrame(animateIdleSky);
+ }
+ requestAnimationFrame(animateIdleSky);
+}

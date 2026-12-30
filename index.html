@@ -4,50 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Arcade — Seus jogos</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--ink:#263720;--muted:#536549;--line:#a0af87;--paper:#f0f1df;--dark:#273326;--accent:#bed18c;--cover-ink:#344528;--cover-bg:#a8bb78}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Consolas,'Courier New',monospace}
-button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #537336;outline-offset:4px}
-header{background:var(--dark);color:#dce7b8;border-bottom:4px solid #526447}
-.bar{max-width:1120px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:bold;letter-spacing:2px;font-size:21px}
-.logo{width:58px;height:58px;flex:none;background:var(--cover-bg);display:grid;place-items:center;border:2px solid var(--muted);box-shadow:inset 2px 2px var(--accent),inset -2px -2px var(--line),2px 2px var(--dark)}
-.logo svg{width:48px;height:48px;shape-rendering:crispEdges}
-@media(max-width:380px){.bar .brand{gap:7px;font-size:15px;letter-spacing:1px}.logo{width:50px;height:50px}.logo svg{width:42px;height:42px}}
-.tag{font-size:11px;letter-spacing:1px;color:#c5d5a4;border:1px solid #667854;padding:7px 10px}
-.wrap{max-width:1120px;margin:auto;padding:28px 24px 40px}
-.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr;align-items:center;gap:16px;background:#a9bb79;border:3px solid #53643c;box-shadow:inset 0 0 0 3px #c1ce95,0 5px #65764b;padding:30px 36px;min-height:170px}
-.eyebrow{font-size:11px;font-weight:bold;letter-spacing:2px;margin:0 0 12px;color:#465733}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(29px,5vw,54px);line-height:1.05;letter-spacing:-2px}
-.hero p:last-child{margin-top:13px;line-height:1.5;font-size:15px;max-width:480px}
-.art{width:100%;display:block;image-rendering:pixelated;shape-rendering:crispEdges}
-.hero .art{max-height:180px}
-.section-head{margin:34px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:11px}
-h2{font-size:22px;letter-spacing:1px}
-.count{font-size:12px;color:var(--muted);font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.card{background:#dce3bf;border:2px solid #829363;box-shadow:0 4px #87966b;display:flex;flex-direction:column;min-width:0}
-.preview{height:150px;background:var(--cover-bg);border-bottom:2px solid var(--cover-ink);display:grid;place-items:center;overflow:hidden}
-.preview svg{height:116px;width:180px;max-width:90%}
-.invaders-cover svg{display:block;width:156px;max-width:90%;max-height:90%;height:auto}
-.card-body{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1}
-.category{font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#526543}
-h3{font-size:21px}
-.desc{font-size:14px;line-height:1.45;color:#48583b;flex:1}
-.play,.back{border:2px solid #46562d;background:#91a35f;color:#263519;box-shadow:inset 2px 2px #c0cf90,0 2px #657747;font-weight:bold;padding:10px 14px}
-.play{display:block;text-align:center;text-decoration:none;margin-top:6px}
-.play:hover,.back:hover{background:#a5b975}
-footer{margin-top:32px;border-top:2px solid #a0af87;padding-top:14px;font-size:12px;color:var(--muted)}
-[hidden]{display:none!important}
-.game-head{display:flex;align-items:center;gap:16px;margin:0 0 16px;flex-wrap:wrap}
-.game-head h2{flex:1}
-.stage{background:#272d25;border:3px solid #53643c;box-shadow:0 4px #87966b;display:flex;justify-content:center;overflow:hidden}
-iframe{border:0;width:100%;height:1050px;display:block}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:23px;grid-template-columns:1fr;min-height:160px}.wrap{padding:20px 14px 28px}.bar{padding:14px}.preview{height:125px}.tag{font-size:9px}.hero p:last-child{font-size:13px}}
-@media(max-width:420px){.hero{grid-template-columns:1fr}.hero .art{display:none}.brand{font-size:17px}.tag{letter-spacing:0}}
-</style>
+<link rel="stylesheet" href="portal/portal.css">
 </head>
 <body>
 <header><div class="bar">
@@ -95,119 +52,9 @@ PIXEL ARCADE</a><span class="tag">● JOGOS LOCAIS</span>
 <script src="jogos/sprites/campo-minado.js"></script>
 <script src="jogos/sprites/frogger.js"></script>
 <script src="jogos/atalhos.js"></script>
-<script>
-function makeBreakoutCover(){
- const polygon=(points,color)=>'<polygon fill="var(--cover-'+color+')" points="'+points.map(p=>p.join(',')).join(' ')+'"/>';
- const rectangle=(rect,color)=>'<rect fill="var(--cover-'+color+')" x="'+rect[0]+'" y="'+rect[1]+'" width="'+rect[2]+'" height="'+rect[3]+'"/>';
- const paddle=polygon(BreakoutSprites.paddleOutline(0,0),'ink')+
-  polygon(BreakoutSprites.paddleInner(0,0),'bg')+
-  rectangle(BreakoutSprites.paddleHighlight(0,0),'bg');
- const bricks=[22,52,82].map(x=>rectangle([x,10,25,10],'ink')+rectangle([x+3,12,15,2],'bg')).join('');
- const ball='<path fill="var(--cover-ink)" d="M73 30h6v2h2v6h-2v2h-6v-2h-2v-6h2z"/><path fill="var(--cover-bg)" d="M74 32h2v2h-2z"/>';
- return bricks+ball+'<g transform="translate(28 52) scale(1.2)">'+paddle+'</g>';
-}
-const games=[
- {id:'pouso',name:'Pouso Celeste',category:'ARCADE',desc:'Domine a gravidade e pouse na Lua, em Marte ou na Terra.',
- art:ArcadePixels.svg('lander',36,10,4)+
-  '<path fill="var(--cover-ink)" d="M24 62h80v4H24z M21 52h4v10h-4z M103 52h4v10h-4z"/>'},
- {id:'breakout',name:'Quebra-Blocos',category:'ARCADE',desc:'Rebata a bola e quebre todos os blocos.',
- art:makeBreakoutCover()},
- {id:'cobrinha',name:'Cobrinha',category:'ARCADE',desc:'Coma os alimentos, cresça e desvie das paredes e do próprio corpo.',
- art:['tail','body','head','apple'].map((part,i)=>snakePixels[part].map(([x,y,w,h,cut])=>
-  `<rect x="${20+i*20+x+(i===3?8:0)}" y="${28+y}" width="${w}" height="${h}" fill="var(--cover-${cut?'bg':'ink'})"/>`
- ).join('')).join('')},
- {id:'frogger',name:'Travessia do Sapo',category:'ARCADE',desc:'Atravesse a estrada e o rio usando os troncos e as tartarugas.',
- art:'<g fill="var(--cover-ink)" transform="translate(12 20) scale(5)">'+
-  frog.map((row,y)=>Array.from(row,(v,x)=>v==='X'?'<rect x="'+x+'" y="'+y+'" width="1" height="1"/>':'').join('')).join('')+
-  '</g><path fill="var(--cover-ink)" d="M71 34h6v-5h5v-5h22v5h5v5h7v13H69V34z M75 47h8v6h-8z M102 47h8v6h-8z"/>'+
-  '<path fill="var(--cover-bg)" d="M82 29h9v7H79v-3h3z M95 29h8v4h3v3H95z"/>'},
- {id:'invaders',name:'Invasores Espaciais',category:'ARCADE',desc:'Defenda a base e elimine os invasores espaciais.',
- art:'<path fill="var(--cover-ink)" d="M33 17h5v6h-5z M54 17h5v6h-5z M37 23h22v5h5v5h5v15h-6v-8h-5v8H38v-8h-5v8h-6V33h5v-5h5z M32 49h8v5h-8z M55 49h8v5h-8z M84 42h5v6h7v5h5v8H72v-8h5v-5h7z"/><path fill="var(--cover-bg)" d="M37 31h6v5h-6z M52 31h6v5h-6z"/>'},
- {id:'comando',name:'Míssil Comando',category:'ARCADE',desc:'Proteja as cidades e intercepte os ataques em cada onda.',
- art:ArcadePixels.svg('launcher',16,43,3)+
-  '<path fill="var(--cover-ink)" d="M32 45l14-14 6 6-14 14z M54 29h4v4h-4z M64 22h4v4h-4z"/>'+
-  ArcadePixels.svg('cross',78,7,3)},
- {id:'impulso',name:'Impulso',category:'ARCADE',desc:'Dê impulso ao foguete e desvie dos obstáculos tecnológicos.',
- art:ImpulsoSprites.svg(39,8,5,{X:'var(--cover-ink)',M:'var(--cover-bg)',L:'var(--cover-bg)',D:'var(--cover-ink)'})+
-  '<path fill="var(--cover-ink)" d="M9 36h35v5H9z M24 26h15v5H24z M24 46h15v5H24z"/>'},
- {id:'come-come',name:'Come-come',category:'ARCADE',desc:'Percorra o labirinto, coma os pontos e escape dos fantasmas.',
- art:ArcadePixels.svg('eater',16,12,4)+
-  '<path fill="var(--cover-ink)" d="M60 35h6v6h-6z M80 35h6v6h-6z M100 35h6v6h-6z"/>'},
- {id:'asteroides',name:'Asteroides',category:'ARCADE',desc:'Desvie das rochas e fragmente os asteroides em órbita.',
- art:'<path fill="var(--cover-ink)" fill-rule="evenodd" d="M56 31L23 48L34 51L38 63Z M47 40L33 47L37 48L39 53Z M22 57h5v5h-5z M60 25h4v4h-4z M70 19h4v4h-4z"/>'+
-  ArcadePixels.svg('rock',81,9,2.5)},
- {id:'tetris',name:'Encaixe',category:'PUZZLE',desc:'Encaixe as peças e complete linhas para pontuar.',
- art:'<path fill="var(--cover-ink)" fill-rule="evenodd" d="M53 14h22v22H53z M56 17v16h16V17z M28 39h22v22H28z M31 42v16h16V42z M53 39h22v22H53z M56 42v16h16V42z M78 39h22v22H78z M81 42v16h16V42z"/>'},
- {id:'campo-minado',name:'Campo Minado',category:'ESTRATÉGIA',desc:'Revele as casas seguras e marque as minas usando as pistas do tabuleiro.',
- art:'<g fill="var(--cover-ink)" transform="translate(10 8) scale(2.5)">'+icons.flag+
-  '<g transform="translate(23 0)">'+icons.bomb+'</g></g>'},
- {id:'stacker',name:'Empilhar',category:'PRECISÃO',desc:'Fixe os blocos no momento certo e construa a torre até o topo.',
- art:'<path fill="var(--cover-ink)" d="M35 8h58v60H35z"/><path fill="var(--cover-bg)" d="M39 12h50v52H39z"/><path fill="var(--cover-ink)" d="M43 16h42v44H43z"/><path fill="var(--cover-bg)" d="M46 19h36v38H46z"/><path fill="var(--cover-ink)" d="M46 50l30-31h6v6L50 57h-4z"/>'}
-];
-const cards=document.getElementById('cards'),home=document.getElementById('home'),game=document.getElementById('game'),player=document.getElementById('player');
-document.getElementById('count').textContent=String(games.length).padStart(2,'0')+' JOGOS';
-const arcadeGames=new Set(['breakout','invaders','frogger','impulso','tetris']);
-const extraGames=new Set(['comando','asteroides','come-come','pouso']);
-const invadersCover='<svg viewBox="0 0 52 43" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--cover-ink)" d="M15 7h4v4h-4zM37 7h4v4h-4zM19 11h4v4h-4zM33 11h4v4h-4zM15 15h26v3h-26zM12 18h7v4h-7zM23 18h10v4h-10zM37 18h7v4h-7zM8 22h40v3h-40zM8 25h4v8h-4zM15 25h26v4h-26zM44 25h4v8h-4zM15 29h4v4h-4zM37 29h4v4h-4zM19 33h7v3h-7zM30 33h7v3h-7z"/></svg>';
-let activeGame=null,libraryScroll=0;
-for(const g of games){
- const card=document.createElement('article');card.className='card';card.dataset.game=g.id;
- const cover=g.id==='invaders'?'<div class="preview invaders-cover">'+invadersCover+'</div>':
-  '<div class="preview"><svg class="art" viewBox="0 0 128 76" aria-hidden="true" shape-rendering="crispEdges">'+g.art+'</svg></div>';
- card.innerHTML=cover+'<div class="card-body"><span class="category">'+g.category+'</span><h3>'+g.name+'</h3><p class="desc">'+g.desc+'</p><a class="play" href="#'+g.id+'" aria-label="Jogar '+g.name+'">▶ JOGAR</a></div>';
- cards.append(card);
-}
-function resizePlayer(){
- try{
-  const doc=player.contentDocument;
-  if(!doc||!doc.body)return;
-  const phone=doc.querySelector('.phone');
-  const height=phone?phone.getBoundingClientRect().height+24:doc.body.scrollHeight;
-  player.style.height=Math.max(460,height+16)+'px';
- }catch(e){}
-}
-player.addEventListener('load',()=>{
- if(!player.getAttribute('src'))return;
- resizePlayer();
- try{player.contentWindow.focus()}catch(e){}
-});
-window.addEventListener('message',event=>{
- if(activeGame&&event.source===player.contentWindow&&event.data?.type==='pixel-library'){location.hash='';return}
- if(event.source!==player.contentWindow||event.data?.type!=='pixel-arcade-size')return;
- const height=event.data.height;
- if(Number.isFinite(height)&&height>=300&&height<=1800)player.style.height=Math.ceil(height)+'px';
-});
-window.addEventListener('keyup',event=>{
- if(activeGame==='invaders'&&(event.key===' '||event.code==='Space')){
-  player.contentWindow?.postMessage({type:'pixel-arcade-fire-release'},'*');
- }
-},true);
-function route(){
- const id=location.hash.slice(1),g=games.find(item=>item.id===(id==='flappy'||id==='pulso'?'impulso':id));
- const previousGame=activeGame;
- if(!previousGame&&g)libraryScroll=window.scrollY;
- activeGame=g?g.id:null;
- home.hidden=!!g;game.hidden=!g;
- if(g){
-  document.getElementById('game-title').textContent=g.name;
-  player.title=g.name;player.style.height='1050px';player.src=arcadeGames.has(g.id)?'jogos/arcade.html?game='+g.id:extraGames.has(g.id)?'jogos/novos.html?game='+g.id:'jogos/'+g.id+'.html';
-  document.title=g.name+' — Pixel Arcade';
- }else{
-  player.removeAttribute('src');document.title='Pixel Arcade — Seus jogos';
- }
- if(g)window.scrollTo(0,0);
- else if(previousGame){
-  requestAnimationFrame(()=>{
-   window.scrollTo(0,libraryScroll);
-   cards.querySelector('a[href="#'+previousGame+'"]')?.focus({preventScroll:true});
-  });
- }
-}
-document.getElementById('back').onclick=()=>{location.hash=''};
-window.addEventListener('hashchange',route);
-window.addEventListener('resize',resizePlayer);
-ArcadeAtalhos.encaminhar(()=>activeGame?player.contentWindow:null);
-route();
-</script>
+<script src="portal/catalogo.js"></script>
+<script src="portal/capas.js"></script>
+<script src="portal/biblioteca.js"></script>
+<script src="portal/navegacao.js"></script>
 </body>
 </html>
