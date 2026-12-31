@@ -6,6 +6,9 @@ const palette={
 };
 const dirs = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
 let snake, direction, next, food, points, over, started, movementTimer, nextTick, boost;
+const actionButton=document.querySelector('#action');
+let boostPointer=null, boostSpace=false;
+let pressedDuringGame=false;
 function placeFood() {
   const free = [];
   for (let y=0;y<20;y++) for (let x=0;x<20;x++)
@@ -40,7 +43,8 @@ function reset() {
   snake=[[5,10],[4,10],[3,10]]; direction=next=dirs.right;
   points=0; over=false; started=false; boost=false; food=[snake[0][0]+6,snake[0][1]-3];
   document.querySelector('#score').textContent=0;
-  document.querySelector('#action').textContent='INICIAR';
+  boostPointer=null;boostSpace=false;
+  actionButton.textContent='INICIAR';
   document.querySelector('#status').textContent=' '; draw();
 }
 function movementDelay() {
@@ -67,13 +71,14 @@ function start() {
   if(over)reset();
   if(started)return;
   started=true;lockSpeed(true);sound('start');
-  document.querySelector('#action').textContent='REINICIAR';
+  actionButton.textContent='ACELERAR';
   document.querySelector('#status').textContent=' ';
   clearTimeout(movementTimer);scheduleMovement(movementDelay());
 }
 function end(message) {
   over=true;started=false;boost=false;clearTimeout(movementTimer);lockSpeed(false);
-  document.querySelector('#action').textContent='INICIAR';
+  boostPointer=null;boostSpace=false;
+  actionButton.textContent='INICIAR';
   document.querySelector('#status').textContent=message;
 }
 function turn(name) {
@@ -108,18 +113,40 @@ document.addEventListener('keydown',e=>{
   if (name) { e.preventDefault(); if(!e.repeat)turn(name); }
 });
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>turn(b.dataset.dir));
-document.querySelector('#action').onclick=()=>{
-  if(started){reset();return}
-  start();
-};
+actionButton.addEventListener('click',e=>{
+  if(!started&&(e.detail===0||!pressedDuringGame))start();
+});
+actionButton.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  pressedDuringGame=started;
+  if(!started||boostPointer!==null)return;
+  actionButton.setPointerCapture(e.pointerId);
+  boostPointer=e.pointerId;
+  setBoost(true);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  actionButton.addEventListener(type,e=>{
+    if(e.pointerId!==boostPointer)return;
+    boostPointer=null;
+    setBoost(boostSpace);
+  });
+}
 document.querySelector('#reset').onclick=reset;
 document.querySelector('#speed').onchange=reset;
 ArcadeAtalhos.instalar({
- aviso:'R reinicia · Segure Espaço para acelerar 2×',
+ aviso:'R reinicia · Segure ACELERAR ou Espaço para acelerar 2×',
  reiniciar:reset,
- espaco(){if(over)reset();if(!started)start();setBoost(true)}
+ espaco(){if(!started)start();boostSpace=true;setBoost(true)}
 });
-window.addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' ')setBoost(false)});
-window.addEventListener('blur',()=>setBoost(false));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)setBoost(false)});
+window.addEventListener('keyup',e=>{
+  if(e.code!=='Space'&&e.key!==' ')return;
+  boostSpace=false;
+  setBoost(boostPointer!==null);
+});
+function releaseBoost(){
+  boostSpace=false;boostPointer=null;
+  setBoost(false);
+}
+window.addEventListener('blur',releaseBoost);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseBoost()});
 reset();

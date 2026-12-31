@@ -1,5 +1,6 @@
 const games=[
  {id:'pouso',name:'Pouso Celeste',category:'ARCADE',desc:'Domine a gravidade e pouse na Lua, em Marte ou na Terra.',page:'jogos/novos.html?game=pouso'},
+ {id:'rota-estelar',name:'Rota Estelar',category:'ARCADE',desc:'Atravesse nove setores, derrote os chefes e destrua a nave-mãe.',page:'jogos/novos.html?game=rota-estelar'},
  {id:'breakout',name:'Quebra-Blocos',category:'ARCADE',desc:'Rebata a bola e quebre todos os blocos.',page:'jogos/arcade.html?game=breakout'},
  {id:'cobrinha',name:'Cobrinha',category:'ARCADE',desc:'Coma os alimentos, cresça e desvie das paredes e do próprio corpo.',page:'jogos/cobrinha.html'},
  {id:'frogger',name:'Travessia do Sapo',category:'ARCADE',desc:'Atravesse a estrada e o rio usando os troncos e as tartarugas.',page:'jogos/arcade.html?game=frogger'},

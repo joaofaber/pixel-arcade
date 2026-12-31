@@ -11,6 +11,9 @@ function makeBreakoutCover(){
 
 const invadersCover='<svg viewBox="0 0 52 43" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--cover-ink)" d="M15 7h4v4h-4zM37 7h4v4h-4zM19 11h4v4h-4zM33 11h4v4h-4zM15 15h26v3h-26zM12 18h7v4h-7zM23 18h10v4h-10zM37 18h7v4h-7zM8 22h40v3h-40zM8 25h4v8h-4zM15 25h26v4h-26zM44 25h4v8h-4zM15 29h4v4h-4zM37 29h4v4h-4zM19 33h7v3h-7zM30 33h7v3h-7z"/></svg>';
 const covers={
+ 'rota-estelar': RotaEstelarSprites.svg('nave',10,24,3)+
+  RotaEstelarSprites.svg('batedor',91,30,3)+
+  '<path fill="var(--cover-ink)" d="M56 36h8v3h-8zM72 36h8v3h-8z"/>',
  'pouso': ArcadePixels.svg('lander',36,10,4)+
   '<path fill="var(--cover-ink)" d="M24 62h80v4H24z M21 52h4v10h-4z M103 52h4v10h-4z"/>',
  'breakout': makeBreakoutCover(),

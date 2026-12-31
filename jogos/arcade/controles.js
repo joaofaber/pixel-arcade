@@ -61,7 +61,7 @@ if(game==='breakout'){
  for(const id of ['brick-amount','ball-speed'])$(id).onchange=()=>{if(state!=='playing')reset()};
 }
 const controlSets={
- breakout:[['left','←'],['fire','LANÇAR'],['right','→']],
+ breakout:[['left','←'],['right','→']],
  invaders:[['left','←'],['fire','TIRO'],['right','→']],
  frogger:[['up','↑'],['left','←'],['down','↓'],['right','→']],
  impulso:[],
@@ -88,6 +88,14 @@ for(const [key,text] of controlSets[game]){
 function pointerPosition(e){return (e.clientX-canvas.getBoundingClientRect().left)*W/canvas.getBoundingClientRect().width}
 canvas.addEventListener('pointerdown',e=>{
  if(game==='impulso'){e.preventDefault();if(state!=='playing')start();else engines.impulso.press('fire');return}
+ if(game==='breakout'){
+  e.preventDefault();
+  if(state!=='playing')start();
+  engines.breakout.press('fire');
+  canvas.setPointerCapture(e.pointerId);
+  model.p=Math.max(0,Math.min(W-model.pWidth,pointerPosition(e)-model.pWidth/2));
+  return;
+ }
  if(state!=='playing')return;
  if(game==='breakout'){canvas.setPointerCapture(e.pointerId);model.p=Math.max(0,Math.min(W-model.pWidth,pointerPosition(e)-model.pWidth/2))}
 });

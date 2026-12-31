@@ -7,12 +7,16 @@
       buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],action:'LANÇAR',intro:'Proteja as cidades'},
     asteroides:{name:'Asteroides',help:'← → ou A D giram · ↑ ou W acelera · Espaço dispara.',
       buttons:[['up','↑'],['left','←'],['right','→']],action:'DISPARAR',intro:'Desvie dos asteroides'},
+    'rota-estelar':{name:'Rota Estelar',height:192,help:'Use as setas ou WASD para mover. Segure Espaço ou Disparar para atirar.',
+      buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],action:'DISPARAR'},
     'come-come':{name:'Come-come',help:'Use setas, WASD, os botões ou deslize no labirinto. Os pontos grandes permitem perseguir os fantasmas.',
       buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],intro:'Coma os pontos'}
   };
   const requested=new URLSearchParams(location.search).get('game');
   const id=Object.hasOwn(definitions,requested)?requested:'comando',def=definitions[id];
+  document.body.dataset.game=id;
   const $=s=>document.getElementById(s),canvas=$('screen'),ctx=canvas.getContext('2d');
+  if(def.height)canvas.height=def.height;
   ctx.imageSmoothingEnabled=false;
   const visual=makeArcadeVisual(ctx),keys=new Set(),sources=new Map();
   let state='ready',score=0,lives=3,lifeKind='ship',previous=0,frame=0,audio,engine;
@@ -30,18 +34,30 @@
   }
   function hud() {
     $('score').textContent='PTS '+String(score).padStart(3,'0');
+    if(id==='rota-estelar'){
+      const power=$('route-power'),active=engine.powerIcons();
+      if(power.dataset.icons!==active){
+        power.dataset.icons=active;
+        power.hidden=!active;
+        power.innerHTML=active;
+      }
+    }
     const el=$('lives');
     if(el.dataset.key===lifeKind+':'+lives)return;
     el.dataset.key=lifeKind+':'+lives;
     el.setAttribute('role','img');el.setAttribute('aria-label',lives+(lifeKind==='city'?' cidades restantes':' vidas restantes'));
+    if(lifeKind==='rota-estelar'){
+      el.innerHTML=('<svg width="12" height="12" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h3V1h3v1h1v4h-1v1H9v1H8v1H7v1H4V9H3V8H2V7H1V6H0V2h1z"/></svg>').repeat(lives);
+      return;
+    }
     const shape=lifeKind==='lander'?'lander':lifeKind==='city'?'city':lifeKind==='eater'?'eater':'ship';
     el.innerHTML=Array.from({length:lives},()=>'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">'+ArcadePixels.svg(shape,1,1,1).replace('var(--cover-ink)','currentColor')+'</svg>').join('');
   }
   function clearInput(){keys.clear();sources.clear();previous=0;}
-  function end(message) {
+  function end(message,won=false) {
     $('world').disabled=$('wind').disabled=false;
-    state='lost';clearInput();$('status').textContent=message;
-    $('action').disabled=false;$('action').textContent='JOGAR NOVAMENTE';beep(160,.18);
+    state=won?'won':'lost';clearInput();$('status').textContent=message;
+    $('action').disabled=false;$('action').textContent='JOGAR NOVAMENTE';beep(won?740:160,.18);
   }
   const api={ctx,visual,keys,beep,end,
     pauseRound(message){
@@ -54,15 +70,21 @@
     },
     points(n){score+=n;},
     setLives(n,kind){lives=n;lifeKind=kind;},
+    addLife(){lives++;},
     hurt(){lives=Math.max(0,lives-1);if(!lives){end('Fim de jogo.');return false;}return true;}
   };
   engine=extraGames[id](api);
   function draw() {
-    visual.rect(0,0,320,360,visual.light);engine.draw();
-    if(state==='lost'||state==='ready') {
-      visual.rect(30,150,260,60,visual.dark);visual.rect(33,153,254,54,visual.mid);
-      visual.text(state==='ready'?'PRONTO?':'FIM DE JOGO',160,176,17);
-      visual.text(state==='ready'?def.intro:'Jogue novamente',160,195,11);
+    visual.rect(0,0,canvas.width,canvas.height,visual.light);engine.draw();
+    const phaseTitle=(state==='ready'||state==='paused') && engine.phaseTitle?.();
+    if(phaseTitle||state==='lost'||state==='ready'||state==='won') {
+      const center=canvas.height/2;
+      visual.rect(30,center-30,260,60,visual.dark);visual.rect(33,center-27,254,54,visual.mid);
+      const victory=id==='rota-estelar'?'MISSÃO CUMPRIDA':'SETOR LIBERADO';
+      const title=state==='ready'?'PRONTO?':state==='won'?victory:'FIM DE JOGO';
+      const hint=state==='ready'?def.intro:'Jogue novamente';
+      visual.text(phaseTitle||title,160,center-4,17);
+      visual.text(phaseTitle?'Espaço ou '+$('action').textContent:hint,160,center+15,11);
     }
     hud();
   }
@@ -72,7 +94,7 @@
     engine.init($('world').value,Number($('wind').value));$('status').textContent=' ';$('action').disabled=false;$('action').textContent='COMEÇAR';draw();
   }
   function start() {
-    if(state==='lost')reset();
+    if(state==='lost'||state==='won')reset();
     if(state!=='ready'&&state!=='paused')return;
     if(id==='pouso')$('world').disabled=$('wind').disabled=true;
     state='playing';$('action').textContent=def.action||'EM JOGO';$('action').disabled=!def.action;
@@ -109,7 +131,7 @@
   $('reset').onclick=reset;
   if(id==='pouso'){
     $('world').parentElement.hidden=false;
-    const winds={lua:0,marte:19,terra:10};
+    const winds={lua:0,marte:-1,terra:-1};
     function updateWind(){
       const name=$('world').value;
       $('wind-option').hidden=name==='lua';

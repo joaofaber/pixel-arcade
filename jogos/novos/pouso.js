@@ -19,10 +19,12 @@ extraGames.pouso=function(api){
   let level,pads,ground,ship,fuel,time,thrust,pause,result,won;
   function prepare(){
     const targets=[160,96,238,68,204,124,252];
-    const x=targets[(level-1)%targets.length],half=Math.max(14,28-level*2);
+    const x=targets[(level-1)%targets.length];
+    const minimumHalf=11;
+    const half=level>=7?minimumHalf:28-level*2;
     pads=[
-      {x,half,y:304-(level%3)*8,points:level*(half===14?200:100)},
-      {x:x>=160?50:270,half:14,y:304-((level+1)%3)*8,points:level*200}
+      {x,half,y:304-(level%3)*8,points:level*(half===minimumHalf?200:100)},
+      {x:x>=160?50:270,half:minimumHalf,y:304-((level+1)%3)*8,points:level*200}
     ];
     ground=Array.from({length:160},(_,i)=>{
       const pad=pads.find(p=>Math.abs(i*2-p.x)<p.half+32);
