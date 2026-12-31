@@ -14,7 +14,7 @@ const server = http.createServer((req,res) => {
     if (file.endsWith('.html')) {
       body = body.replace('<head>',`<head><script>window.onerror=(m,f,n)=>parent.document.body.prepend('ERRO '+m+' '+f+':'+n)</script>`);
     }
-    if (file === 'index.html') body += '<script>('+testar.toString()+')().catch(e=>document.body.prepend(String(e)))</script>';
+    if (file === 'index.html') body += '<script>if (!location.hash) ('+testar.toString()+')().catch(e=>document.body.prepend(String(e)))</script>';
     res.end(body);
   });
 });
@@ -25,7 +25,7 @@ async function testar() {
   const results = document.createElement('pre');
   document.body.prepend(results);
   const links = document.querySelectorAll('.play');
-  if (links.length !== 12) throw Error('Catálogo incompleto');
+  if (links.length !== 13) throw Error('Catálogo incompleto');
   for (const link of links) {
     const loaded = new Promise(resolve=>player.addEventListener('load',resolve,{once:true}));
     link.click();
@@ -33,7 +33,11 @@ async function testar() {
     const doc = player.contentDocument;
     const btn = doc.querySelector('#action') || doc.querySelector('#board button');
     results.textContent += link.hash+' ';
-    btn.click();
+    if (link.hash === '#breakout') {
+      doc.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}));
+    } else {
+      btn.click();
+    }
     await new Promise(resolve=>setTimeout(resolve,250));
     results.textContent += btn.textContent+' ';
     doc.querySelector('#reset').click();

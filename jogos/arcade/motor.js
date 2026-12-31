@@ -17,8 +17,9 @@ const id=['flappy','pulso'].includes(requested)?'impulso':requested;
 const game=Object.hasOwn(names,id)?id:'breakout';
 const W=320,H=game==='invaders'?320:game==='frogger'?316:360;
 canvas.height=H;
+document.body.classList.toggle('breakout',game==='breakout');
 const help={
- breakout:'← → ou arraste. Colete +, três pontos ou relógio para ativar poderes.',
+ breakout:'Toque na área ou pressione espaço para lançar. Use ← → ou arraste para mover a raquete. Blocos de pedra precisam de dois impactos.',
  invaders:'Setas ← → para mover. Espaço para disparar.',
  frogger:'Use as setas para levar o sapo até o alto.',
  impulso:'Espaço, seta ↑ ou toque dão impulso ao foguete. Desvie dos obstáculos.',
@@ -72,7 +73,7 @@ function finish(won,message){
 function reset(){
  cancelAnimationFrame(raf);keys.clear();repeatTimers.clear();clearFire();score=0;lives=3;elapsed=0;previous=0;state='ready';
  lockBreakoutSettings(false);
- model=engines[game].init();$('status').textContent=' ';$('action').disabled=false;$('action').textContent='COMEÇAR';hud();draw();
+ model=engines[game].init();$('status').textContent=' ';delete $('status').dataset.effects;$('action').hidden=game==='breakout';$('action').disabled=false;$('action').textContent='COMEÇAR';hud();draw();
 }
 function pauseRound(){
  state='paused';clearInput();$('action').disabled=false;$('action').textContent='CONTINUAR';
@@ -82,6 +83,7 @@ function start(){
  if(state==='won'||state==='lost')reset();
  if(state!=='ready'&&state!=='paused')return;
  state='playing';$('action').textContent=game==='impulso'?'IMPULSO':'EM JOGO';$('action').disabled=game!=='impulso';$('status').textContent=' ';
+ if(game==='breakout')engines.breakout.press('fire');
  lockBreakoutSettings(true);
  if(game!=='impulso')$('action').blur();
  else engines.impulso.press('fire');
@@ -107,6 +109,6 @@ function draw(){
  if(state==='ready'||state==='lost'||state==='won'){
   rect(27,H/2-29,266,58,C.dark);rect(30,H/2-26,260,52,C.mid);
   label(state==='ready'?'PRONTO?':state==='won'?'VOCÊ VENCEU!':'FIM DE JOGO',160,H/2-4,17);
-  label(state==='ready'?'Pressione começar':'Jogue novamente',160,H/2+15,11);
+  label(state==='ready'?(game==='breakout'?'Toque ou pressione espaço':'Pressione começar'):'Reinicie para jogar',160,H/2+15,11);
  }
 }

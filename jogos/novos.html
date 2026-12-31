@@ -17,7 +17,14 @@
 <label id="wind-option" hidden>VENTO
 <select id="wind"><option value="0">Sem vento</option><option value="10">Vento leve</option><option value="19">Vento forte</option><option value="-1">Aleatório</option></select>
 </label></div>
-<div class="hud"><span id="score">PTS 000</span><button id="reset">REINICIAR</button><span id="lives"></span></div>
+<div class="hud">
+  <span id="score">PTS 000</span>
+  <button id="reset">REINICIAR</button>
+  <div class="hud-lives">
+    <span id="lives"></span>
+    <span id="route-power" hidden></span>
+  </div>
+</div>
 <canvas id="screen" width="320" height="360" aria-label="Área do jogo"></canvas>
 <div id="controls" class="controls"></div>
 <button id="action">COMEÇAR</button>
@@ -25,15 +32,19 @@
 <p id="help" class="help"></p>
 </main></div>
 <script src="sprites/novos.js"></script>
+<script src="sprites/rota-estelar.js"></script>
 <script src="sprites/construcoes.js"></script>
 <script src="atalhos.js"></script>
 <script src="sprites/campo-estelar.js"></script>
 <script src="sprites/cidades.js"></script>
 <script src="novos/visual.js"></script>
+<script src="sprites/campo-minado.js"></script>
 <script src="novos/comando.js"></script>
 <script src="novos/asteroides.js"></script>
 <script src="novos/come-come.js"></script>
 <script src="novos/pouso.js"></script>
+<script src="sprites/cenarios-rota-estelar.js"></script>
+<script src="novos/rota-estelar.js"></script>
 <script src="novos/motor.js"></script>
 <script src="frame-size.js"></script>
 </body>

@@ -20,6 +20,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px
 .tetris-controls button:last-child{grid-column:1 / -1;width:100%}
 #action{width:100%;margin-top:10px}
 #status{font-size:13px;text-align:center;min-height:1.4em;margin:10px 0 0}
+.breakout #status{display:grid;grid-template-rows:repeat(3,1.4em);height:4.2em;min-height:4.2em;line-height:1.4}
+.breakout #status span{display:block;white-space:nowrap}
 .life-ships{display:inline-flex;align-items:center;gap:3px}
 .life-ships svg{width:17px;height:17px;shape-rendering:crispEdges}
 .help{text-align:center;font-size:11px;line-height:1.5;margin:5px 0;color:var(--game-dark)}

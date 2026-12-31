@@ -71,7 +71,6 @@ extraGames.asteroides = function(api) {
       burst(ship.x,ship.y);api.beep(150);
       if(!api.hurt())return;
       ship={x:W/2,y:H/2,vx:0,vy:0,angle:-Math.PI/2};safe=3;
-      api.pauseRound('Espaço para continuar');
     }
     for(const s of sparks)s.age+=dt;
     sparks=sparks.filter(s=>s.age<.45);

@@ -66,18 +66,6 @@ if (game === 'breakout') {
    }
    beep(760,.12);
   }
-  function collideBalls(m){
-   for(let i=0;i<m.balls.length;i++)for(const b of m.balls.slice(i+1)){
-    const a=m.balls[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-    if(!d||d>8)continue;
-    const nx=dx/d,ny=dy/d,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-    if(v<=0)continue;
-    a.vx-=v*nx;a.vy-=v*ny;b.vx+=v*nx;b.vy+=v*ny;
-    const push=(8-d)/2;
-    a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
-    m.fx.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0,width:0});beep(890);
-   }
-  }
   function advanceBreakoutBall(b,m,dt){
    const motion=dt*(m.slowTime>0 ? .6 : 1);
    const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*motion/2));
@@ -89,7 +77,13 @@ if (game === 'breakout') {
     if(b.y>308&&b.y<330&&b.x>m.p-5&&b.x<m.p+m.pWidth+5)bounceOffPaddle(b,m.p,m.pWidth);
     for(const brick of m.bricks){
      if(!brick.alive||b.x+4<=brick.x||b.x-4>=brick.x+40||b.y+4<=brick.y||b.y-4>=brick.y+15)continue;
-     m.fx.push({x:brick.x+20,y:brick.y+7,t:0,width:40});brick.alive=false;score+=10;beep(650);
+     brick.hp--;beep(brick.hp?500:650);
+     if(brick.hp){
+      b.x=ox;b.y=oy;
+      if(ox+4<=brick.x||ox-4>=brick.x+40)b.vx*=-1;else b.vy*=-1;
+      break;
+     }
+     m.fx.push({x:brick.x+20,y:brick.y+7,t:0,width:40});brick.alive=false;score+=10;
      if(--m.untilPower===0&&m.bricks.some(other=>other.alive)){
       m.untilPower=3;
       if(!m.powerBag.length)m.powerBag=['wide','multi','slow'];
@@ -106,14 +100,22 @@ if (game === 'breakout') {
    if(m.powerTime>0)effects.push('Raquete ampliada '+Math.ceil(m.powerTime)+'s');
    if(m.slowTime>0)effects.push('Câmera lenta '+Math.ceil(m.slowTime)+'s');
    if(m.balls.length>1)effects.push('Multibola · '+m.balls.length+' bolas');
-   const text=effects.join(' · ')||' ';
-   if($('status').textContent!==text)$('status').textContent=text;
+   const status=$('status'),text=effects.join('|');
+   if(status.dataset.effects!==text){
+    status.dataset.effects=text;
+    status.replaceChildren(...effects.map(effect=>{
+     const item=document.createElement('span');item.textContent=effect;return item;
+    }));
+   }
   }
   engines.breakout={
    init(){
     const rows={low:3,medium:5,high:7}[$('brick-amount').value]||5;
     return {fx:[],delay:0,p:130,pWidth:60,powerTime:0,slowTime:0,untilPower:2,powerBag:[],powerups:[],balls:[makeBreakoutBall(160,283)],
-     bricks:Array.from({length:rows*7},(_,i)=>({x:9+(i%7)*44,y:24+Math.floor(i/7)*19,alive:true})),attached:true};
+     bricks:Array.from({length:rows*7},(_,i)=>{
+      const row=Math.floor(i/7),col=i%7,hp=row<2&&(row+col)%2===0?2:1;
+      return {x:9+col*44,y:24+row*19,alive:true,hp,maxHp:hp};
+     }),attached:true};
    },
    press(k){if(k==='fire'&&model.attached){model.attached=false;beep()}},
    update(dt){
@@ -142,7 +144,6 @@ if (game === 'breakout') {
     const ticks=Math.max(1,...m.balls.map(b=>Math.ceil(Math.hypot(b.vx,b.vy)*dt/2)));
     for(let i=0;i<ticks;i++){
      for(const ball of m.balls)advanceBreakoutBall(ball,m,dt/ticks);
-     collideBalls(m);
     }
     m.balls=m.balls.filter(b=>b.y<=H+4);
     for(const power of m.powerups){
@@ -170,12 +171,29 @@ if (game === 'breakout') {
      rect(b.x+3,b.y+5,2,5,paint.shine);
      rect(b.x+35,b.y+7,3,5,C.dark);
      rect(b.x+6,b.y+3,5,2,C.light);
+     if(b.maxHp===2){
+      // A pedra mantém o preenchimento da fileira e ganha juntas sutis.
+      const seam=paint.fill===C.dark?C.mid:C.dark;
+      rect(b.x+5,b.y+7,29,1,seam);
+      rect(b.x+15,b.y+4,1,3,seam);
+      rect(b.x+27,b.y+4,1,3,seam);
+      rect(b.x+10,b.y+8,1,3,seam);
+      rect(b.x+24,b.y+8,1,3,seam);
+      rect(b.x+6,b.y+10,2,1,paint.shine);
+      rect(b.x+31,b.y+5,2,1,paint.shine);
+      if(b.hp===1){
+       rect(b.x+20,b.y+2,2,4,seam);
+       rect(b.x+18,b.y+5,3,3,seam);
+       rect(b.x+20,b.y+7,3,2,seam);
+       rect(b.x+18,b.y+9,3,3,seam);
+      }
+     }
     }
     for(const power of m.powerups)drawBreakoutPower(power.x,power.y,power.type);
     if(m.balls.length)drawPaddle(m.p,m.pWidth);
     for(const f of m.fx)drawBreakoutBurst(f);
     for(const ball of m.balls)drawBreakoutOrb(ball.x,ball.y);
-    if(m.attached)label('ESPAÇO PARA LANÇAR',160,343,10);
+    if(m.attached)label('TOQUE OU ESPAÇO PARA LANÇAR',160,343,10);
    }
   };
 }
