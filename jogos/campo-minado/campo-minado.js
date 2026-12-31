@@ -28,7 +28,7 @@ function sound(kind){
  }catch(e){}
 }
 let C,N,M,cells,started,done,lost,flagMode,elapsed;
-const motor=ArcadeMotor.criar({atualizar(dt){
+const motor=ArcadeMotor.criar({permitirPausa:false,atualizar(dt){
  elapsed+=dt;
  const time=String(Math.min(999,Math.floor(elapsed))).padStart(3,'0');
  if($('timer').textContent!==time)$('timer').textContent=time;
@@ -78,7 +78,7 @@ function reveal(i){
 }
 // Separa marcar e abrir. A vitória só vem após abrir todas as casas seguras.
 function act(i,mark){
- if(motor.pausado||done||cells[i].open)return;
+ if(done||cells[i].open)return;
  if(mark){
   if(!cells[i].flag&&cells.filter(c=>c.flag).length>=M)return;
   lockSettings(true);cells[i].flag=!cells[i].flag;sound('flag');
@@ -112,7 +112,6 @@ $('flag').onclick=()=>{flagMode=true;render()};
 ArcadeAtalhos.instalar({
  aviso:'R reinicia · Espaço abre a casa selecionada',
  reiniciar(){reset()},
- pausar:motor.alternarPausa,
  espaco(e){if(e.target?.matches?.('.cell'))e.target.click()}
 });
 reset();

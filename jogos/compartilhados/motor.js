@@ -1,20 +1,24 @@
 // Relógio da partida e pausa manual, usados pelos jogos em canvas e em HTML.
 const ArcadeMotor = (() => {
-  function criar({atualizar, limite = .1, limparEntrada = () => {}}) {
+  function criar({atualizar, limite = .1, limparEntrada = () => {}, permitirPausa = true}) {
     const painel = document.querySelector('.phone main');
-    const botao = document.createElement('button');
-    botao.type = 'button';
-    botao.className = 'pause-control';
-    botao.setAttribute('aria-keyshortcuts', 'P');
-    const area = document.createElement('div');
-    area.className = 'pause-row';
-    area.append(botao);
-    painel.insertBefore(area, painel.querySelector('#status'));
+    let botao;
+    if (permitirPausa) {
+      botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'pause-control';
+      botao.setAttribute('aria-keyshortcuts', 'P');
+      const area = document.createElement('div');
+      area.className = 'pause-row';
+      area.append(botao);
+      painel.insertBefore(area, painel.querySelector('#status'));
+    }
 
     let ativo = false, pausado = false, quadro = null, anterior = null;
     let bloqueados = [];
 
     function mostrarEstado() {
+      if (!botao) return;
       const rotulo = pausado ? 'CONTINUAR (P)' : 'PAUSAR (P)';
       botao.disabled = !ativo;
       botao.textContent = rotulo;
@@ -58,7 +62,7 @@ const ArcadeMotor = (() => {
     }
 
     function alternarPausa() {
-      if (!ativo) return;
+      if (!permitirPausa || !ativo) return;
       pausado = !pausado;
       if (pausado) {
         cancelarQuadro();
@@ -73,7 +77,7 @@ const ArcadeMotor = (() => {
       mostrarEstado();
     }
 
-    botao.addEventListener('click', () => {
+    botao?.addEventListener('click', () => {
       alternarPausa();
       botao.blur();
     });

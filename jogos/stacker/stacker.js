@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const W=7,H=12,board=$('board');
 const tiles=Array.from({length:W*H},()=>{let e=document.createElement('div');e.className='cell';board.append(e);return e});
 let rows,row,x,dir,width,score,state,acc,moves;
-const motor=ArcadeMotor.criar({atualizar:loop});
+const motor=ArcadeMotor.criar({atualizar:loop,permitirPausa:false});
 let initialDirections=[];
 // Os sentidos iniciais alternam em pares. O primeiro de cada par é sorteado.
 function nextInitialDirection(){
@@ -45,7 +45,6 @@ function loop(dt){
  draw();
 }
 function play(){
- if(motor.pausado)return;
  if(state==='won'||state==='lost'){setup();start();return}
  if(state==='ready'){start();return}
  if(state!=='playing')return;
@@ -86,9 +85,9 @@ function start(){
 $('action').onclick=play;$('reset').onclick=setup;
 document.addEventListener('keydown',e=>{
  if(e.code==='Space'||e.key==='Enter'){
-  if(e.target.matches?.('.pause-control')||(e.target===$('reset')&&e.key==='Enter'))return;
+  if(e.target===$('reset')&&e.key==='Enter')return;
   e.preventDefault();if(!e.repeat)play();
  }
 });
-ArcadeAtalhos.instalar({reiniciar:setup,pausar:motor.alternarPausa,espaco(){play()}});
+ArcadeAtalhos.instalar({reiniciar:setup,espaco(){play()}});
 setup();

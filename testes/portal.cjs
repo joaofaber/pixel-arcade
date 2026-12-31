@@ -49,8 +49,16 @@ async function testar() {
     await wait(150);
     results.textContent += btn.textContent+' ';
     const pause = doc.querySelector('.pause-control');
-    if (!pause || pause.disabled) throw Error('Pausa indisponível em '+link.hash);
     const pressP = () => doc.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',key:'p',bubbles:true}));
+    if (id === 'campo-minado' || id === 'stacker') {
+      if (pause) throw Error('Botão de pausa indevido em '+link.hash);
+      pressP();
+      if (doc.querySelector('.game-paused')) throw Error('P pausou indevidamente '+link.hash);
+      doc.querySelector('#reset').click();
+      results.textContent += '[sem pausa OK]\n';
+      continue;
+    }
+    if (!pause || pause.disabled) throw Error('Pausa indisponível em '+link.hash);
     pressP();
     if (!doc.querySelector('.game-paused') || pause.textContent !== 'CONTINUAR (P)') {
       throw Error('P não pausou '+link.hash);
