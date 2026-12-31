@@ -7,6 +7,7 @@ if (game === 'invaders') {
    rect(0,0,W,H,C.deep);
    invaderSky(rect,C.mid,performance.now()/1000);
   }
+  // Gera cinco fileiras de nove inimigos. A posição na formação define o tipo e a coluna.
   function newFleet(){
    return Array.from({length:45},(_,i)=>({
     x:39+i%9*27,y:48+Math.floor(i/9)*21,alive:true,
@@ -18,6 +19,7 @@ if (game === 'invaders') {
    const mask=['  XXXXX  ',' XXXXXXX ','XXXXXXXXX','XXXXXXXXX','XXX   XXX','XX     XX'];
    return {x,y:229,blocks:mask.map(r=>[...r].map(c=>c==='X'?2:0))};
   }
+  // O impacto remove apenas os quadrados do abrigo dentro do raio do projétil.
   function damageBunker(b,shot,radius){
    let hit=false;
    for(let r=0;r<b.blocks.length;r++)for(let c=0;c<b.blocks[r].length;c++){
@@ -38,12 +40,14 @@ if (game === 'invaders') {
     wavePause:0,extraLife:false
    }},
    press(k){if(k==='fire')this.shoot()},
+   // Apenas um tiro do jogador pode estar em voo. Segurar o comando dispara de novo quando ele some.
    shoot(){
     const m=model;
     if(!m.shots.length&&!m.respawn){
      m.shots.push({x:m.p+11,y:282});m.shotCount++;beep(570);
     }
    },
+   // A nova formação começa mais abaixo que a anterior, até o limite de deslocamento.
    nextWave(){
     const m=model;m.wave++;m.aliens=newFleet();m.dir=1;m.march=0;
     const offset=Math.min(70,(m.wave-1)*10);
@@ -70,6 +74,7 @@ if (game === 'invaders') {
     while(m.march>=interval){
      m.march-=interval;
      const dx=m.dir*3;
+     // Quando um sobrevivente chega à borda, a formação inteira troca de sentido e desce.
      if(alive.some(a=>a.x+dx<4||a.x+dx+24>316)){
       m.dir*=-1;alive.forEach(a=>a.y+=11);
      }else alive.forEach(a=>a.x+=dx);

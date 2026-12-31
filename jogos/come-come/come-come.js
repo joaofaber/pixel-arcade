@@ -31,6 +31,7 @@ extraGames['come-come'] = function(api) {
     '#.................#',
     '###################'
   ];
+  // Converte o mapa de texto numa grade de paredes e corredores e posiciona os pontos.
   function makeMaze() {
     grid=layout.map(row=>Array.from(row,c=>c==='#'?1:0));
     pellets=new Map();
@@ -56,6 +57,7 @@ extraGames['come-come'] = function(api) {
     return [nx,ny];
   }
   function choices(a){return Object.keys(dirs).filter(d=>neighbor(a.x,a.y,d));}
+  // Parte do alvo e percorre os corredores em camadas para medir a distância em casas.
   function distances(tx,ty) {
     const map=Array.from({length:rows},()=>Array(cols).fill(Infinity)),q=[[tx,ty]];
     map[ty][tx]=0;
@@ -70,6 +72,7 @@ extraGames['come-come'] = function(api) {
     if(forward.length)options=forward;
     if(!options.length)return null;
     if(power>0)return options[Math.floor(Math.random()*options.length)];
+    // Os fantasmas alternam entre dispersar pelos cantos e perseguir o jogador.
     const corners=[[1,1],[17,1],[17,21]],scatter=time%24<5;
     const target=scatter?corners[g.index]:[player.x,player.y];
     const map=distances(...target);
@@ -84,6 +87,7 @@ extraGames['come-come'] = function(api) {
     pellets.delete(key);api.points(p===2?50:10);
     if(p===2){power=7;api.beep(740);}else api.beep(430,.025);
   }
+  // Cada mudança de direção ocorre ao sair de uma casa. O progresso dá a posição entre duas casas.
   function move(a,amount,choose,arrive) {
     while(amount>0) {
       if(!a.next) {
@@ -108,6 +112,7 @@ extraGames['come-come'] = function(api) {
       if(g.delay>0){g.delay-=dt;continue;}
       move(g,dt*(power>0?2.7:3.45+Math.min(1.2,(level-1)*.15)),ghostDir);
     }
+    // A colisão considera as duas pontas do túnel como vizinhas.
     const [px,py]=position(player);
     for(const g of ghosts) {
       if(g.delay>0)continue;
@@ -161,4 +166,11 @@ extraGames['come-come'] = function(api) {
     if(wait>0)text('PRÓXIMO NÍVEL',160,180,15);
   }
   return {init,step,draw,press};
+};
+
+extraGames['come-come'].config={
+  name:"Come-come",
+  help:"Use setas, WASD, os botões ou deslize no labirinto. Os pontos grandes permitem perseguir os fantasmas.",
+  buttons:[["up","↑"],["left","←"],["down","↓"],["right","→"]],
+  intro:"Coma os pontos"
 };

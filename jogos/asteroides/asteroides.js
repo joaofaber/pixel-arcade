@@ -6,6 +6,7 @@ extraGames.asteroides = function(api) {
   const sky=CampoEstelar.criar(W,H);
   let ship, rocks, shots, sparks, wave, cooldown, safe, wait;
   const wrap = (v,n) => (v%n+n)%n;
+  // A menor distância pode passar pelas bordas, pois a tela se fecha sobre si mesma.
   function distance(a,b) {
     const dx=Math.abs(a.x-b.x), dy=Math.abs(a.y-b.y);
     return Math.hypot(Math.min(dx,W-dx),Math.min(dy,H-dy));
@@ -18,6 +19,7 @@ extraGames.asteroides = function(api) {
     return {x,y,size,r:[0,10,19,30][size],vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
       angle:0,spin:(Math.random()-.5)*1.2,points};
   }
+  // A nave volta ao centro protegida por alguns segundos e as rochas grandes nascem pelas bordas.
   function nextWave() {
     ship={x:W/2,y:H/2,vx:0,vy:0,angle:-Math.PI/2};
     shots=[]; sparks=[]; cooldown=0; safe=2; wait=0;
@@ -31,12 +33,14 @@ extraGames.asteroides = function(api) {
     nextWave(); api.setLives(3,'ship');
   }
   function burst(x,y) { sparks.push({x,y,age:0}); }
+  // Desenha a parte do objeto que atravessou uma borda também no lado oposto.
   function copies(x,y,r,draw) {
     const xs=[x],ys=[y];
     if(x<r)xs.push(x+W);if(x>W-r)xs.push(x-W);
     if(y<r)ys.push(y+H);if(y>H-r)ys.push(y-H);
     for(const xx of xs)for(const yy of ys)draw(xx,yy);
   }
+  // O projétil herda a velocidade da nave, além do impulso na direção do bico.
   function fire() {
     if(cooldown>0||wait>0)return;
     const dx=Math.cos(ship.angle),dy=Math.sin(ship.angle);
@@ -53,10 +57,12 @@ extraGames.asteroides = function(api) {
       const speed=Math.hypot(ship.vx,ship.vy);
       if(speed>MAX_SPEED){ship.vx*=MAX_SPEED/speed;ship.vy*=MAX_SPEED/speed;}
     }
+    // O atrito reduz a velocidade aos poucos, mesmo quando o propulsor é solto.
     ship.vx*=Math.pow(DRAG_PER_FRAME,dt*60); ship.vy*=Math.pow(DRAG_PER_FRAME,dt*60);
     ship.x=wrap(ship.x+ship.vx*dt,W); ship.y=wrap(ship.y+ship.vy*dt,H);
     if(keys.has('fire'))fire();
     for(const r of rocks){r.x=wrap(r.x+r.vx*dt,W);r.y=wrap(r.y+r.vy*dt,H);r.angle+=r.spin*dt;}
+    // As rochas novas são adicionadas só depois de verificar todos os tiros.
     const fragments=[];
     for(const s of shots) {
       s.x=wrap(s.x+s.vx*dt,W);s.y=wrap(s.y+s.vy*dt,H);s.life-=dt;
@@ -101,4 +107,12 @@ extraGames.asteroides = function(api) {
     if(wait>0)text('ONDA '+wave,160,180,15,light);
   }
   return {init,step,draw,press};
+};
+
+extraGames['asteroides'].config={
+  name:"Asteroides",
+  help:"← → ou A D giram · ↑ ou W acelera · Espaço dispara.",
+  buttons:[["up","↑"],["left","←"],["right","→"]],
+  action:"DISPARAR",
+  intro:"Desvie dos asteroides"
 };

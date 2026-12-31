@@ -12,9 +12,7 @@ const C={
  soft:paletteStyle.getPropertyValue('--game-light').trim()
 };
 const names={breakout:'Quebra-Blocos',invaders:'Invasores Espaciais',frogger:'Travessia do Sapo',impulso:'Impulso',tetris:'Encaixe'};
-const requested=new URLSearchParams(location.search).get('game');
-const id=['flappy','pulso'].includes(requested)?'impulso':requested;
-const game=Object.hasOwn(names,id)?id:'breakout';
+const game=document.body.dataset.game;
 const W=320,H=game==='invaders'?320:game==='frogger'?316:360;
 canvas.height=H;
 document.body.classList.toggle('breakout',game==='breakout');
@@ -28,7 +26,8 @@ const help={
 $('title').textContent=names[game].toUpperCase();$('help').textContent=help[game];
 if(game==='impulso')$('lives').hidden=true;
 document.title=names[game];
-let state='ready',score=0,lives=3,elapsed=0,previous=0,raf=0,model,keys=new Set(),repeatTimers=new Map(),audio;
+let state='ready',score=0,lives=3,model,keys=new Set(),repeatTimers=new Map(),audio;
+const motor=ArcadeMotor.criar({atualizar:loop,limite:.04,limparEntrada:()=>clearInput()});
 function beep(freq=500,duration=.06,delay=0){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -66,20 +65,23 @@ function lockBreakoutSettings(locked){
  $('brick-amount').disabled=locked;$('ball-speed').disabled=locked;
 }
 function finish(won,message){
+ motor.parar();
  state=won?'won':'lost';keys.clear();repeatTimers.clear();clearFire();$('status').textContent=message;
  lockBreakoutSettings(false);
  $('action').disabled=false;$('action').textContent='JOGAR NOVAMENTE';beep(won?760:180,.18);hud();
 }
 function reset(){
- cancelAnimationFrame(raf);keys.clear();repeatTimers.clear();clearFire();score=0;lives=3;elapsed=0;previous=0;state='ready';
+ motor.parar();clearInput();score=0;lives=3;state='ready';
  lockBreakoutSettings(false);
  model=engines[game].init();$('status').textContent=' ';delete $('status').dataset.effects;$('action').hidden=game==='breakout';$('action').disabled=false;$('action').textContent='COMEÇAR';hud();draw();
 }
 function pauseRound(){
+ motor.parar();
  state='paused';clearInput();$('action').disabled=false;$('action').textContent='CONTINUAR';
  $('status').textContent='Espaço para continuar';
 }
 function start(){
+ if(motor.pausado)return;
  if(state==='won'||state==='lost')reset();
  if(state!=='ready'&&state!=='paused')return;
  state='playing';$('action').textContent=game==='impulso'?'IMPULSO':'EM JOGO';$('action').disabled=game!=='impulso';$('status').textContent=' ';
@@ -87,11 +89,10 @@ function start(){
  lockBreakoutSettings(true);
  if(game!=='impulso')$('action').blur();
  else engines.impulso.press('fire');
- beep(480);previous=0;raf=requestAnimationFrame(loop);
+ beep(480);motor.iniciar();
 }
-function loop(t){
+function loop(dt){
  if(state!=='playing')return;
- const dt=previous?Math.min((t-previous)/1000,.04):0;previous=t;elapsed+=dt;
  for(const [key,timer] of repeatTimers){
   const remaining=timer-dt;
   if(remaining<=0){
@@ -102,7 +103,6 @@ function loop(t){
   else repeatTimers.set(key,remaining);
  }
  engines[game].update(dt);draw();hud();
- if(state==='playing')raf=requestAnimationFrame(loop);
 }
 function draw(){
  rect(0,0,W,H,C.bg);engines[game].draw();

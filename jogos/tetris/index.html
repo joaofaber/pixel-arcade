@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encaixe</title>
+<link rel="stylesheet" href="../compartilhados/paleta.css">
+<link rel="stylesheet" href="../compartilhados/arcade.css">
+<link rel="stylesheet" href="../compartilhados/interface.css">
+<link rel="stylesheet" href="../compartilhados/controles.css">
+</head>
+<body data-game="tetris">
+<div class="phone"><main>
+<h1 id="title">ENCAIXE</h1>
+<div class="hud"><span id="score">PTS 000</span><button id="reset">REINICIAR</button><span id="lives">VID 03</span></div>
+<canvas id="screen" width="320" height="360" aria-label="Área do jogo"></canvas>
+<div class="controls" id="controls"></div>
+<button id="action">COMEÇAR</button>
+<p id="status" aria-live="polite"> </p>
+<p class="help" id="help"></p>
+</main></div>
+<script src="../compartilhados/atalhos.js?v=3"></script>
+<script src="../compartilhados/motor.js?v=3"></script>
+<script src="../sprites/common.js"></script>
+<script src="../sprites/tetris.js"></script>
+<script src="../sprites/encaixe-cenarios.js"></script>
+<script src="../compartilhados/motor-arcade.js?v=4"></script>
+<script src="../compartilhados/controles-arcade.js"></script>
+<script src="tetris.js"></script>
+<script src="../compartilhados/inicio-arcade.js"></script>
+<script src="../compartilhados/frame-size.js"></script>
+</body>
+</html>

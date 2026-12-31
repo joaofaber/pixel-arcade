@@ -10,21 +10,30 @@ Abra `index.html` no navegador. O portal usa HTML, CSS e JavaScript sem instala�
 - `portal/capas.js` desenha as capas. A chave de cada capa é o identificador do catálogo.
 - `portal/biblioteca.js` cria os cartões. `portal/navegacao.js` abre o jogo e restaura a posição da biblioteca.
 - `portal/portal.css` controla o visual da página inicial.
-- `jogos/` mantém as páginas de entrada e os recursos compartilhados de interface, paleta, controles, atalhos e ajuste de altura.
+- `jogos/` tem uma pasta por jogo. Cada pasta contém sua página `index.html` e seu arquivo de jogabilidade.
+- `jogos/compartilhados/` contém motor, controles, atalhos, estilos e ajuste de altura.
 - `jogos/sprites/` contém desenhos e cenários. Veja [o guia dos sprites](jogos/sprites/README.md).
 
 ## Lógica dos jogos
 
-| Pasta em jogos/ | Arquivos de jogabilidade |
-| --- | --- |
-| arcade | breakout.js, invaders.js, frogger.js, impulso.js, tetris.js |
-| novos | pouso.js, comando.js, asteroides.js, come-come.js |
-| cobrinha | cobrinha.js |
-| campo-minado | campo-minado.js |
-| stacker | stacker.js |
+| Jogo | Pasta em `jogos/` | Arquivo de jogabilidade |
+| --- | --- | --- |
+| Pouso Celeste | pouso/ | pouso.js |
+| Rota Estelar | rota-estelar/ | rota-estelar.js |
+| Quebra-Blocos | breakout/ | breakout.js |
+| Cobrinha | cobrinha/ | cobrinha.js |
+| Travessia do Sapo | frogger/ | frogger.js |
+| Invasores Espaciais | invaders/ | invaders.js |
+| Míssil Comando | comando/ | comando.js |
+| Impulso | impulso/ | impulso.js |
+| Come-come | come-come/ | come-come.js |
+| Asteroides | asteroides/ | asteroides.js |
+| Encaixe | tetris/ | tetris.js |
+| Campo Minado | campo-minado/ | campo-minado.js |
+| Empilhar | stacker/ | stacker.js |
 
-Em `arcade/`, o motor prepara a tela e o ciclo da partida. Os controles conectam as entradas. Cada jogo registra sua lógica somente quando selecionado. O arquivo `inicio.js` roda por último. Em `novos/`, o motor conecta os quatro jogos à interface e ao desenho compartilhado em `visual.js`. Mantenha a ordem dos scripts nos HTMLs para que essas dependências estejam disponíveis.
+Abra o `index.html` da pasta de um jogo para jogá-lo diretamente. Cada página carrega sua própria lógica e os recursos necessários. `jogos/compartilhados/motor.js` controla o relógio e o botão **Pausar (P)** nos 13 jogos. Os arquivos `motor-arcade.js` e `motor-canvas.js` conectam o motor aos respectivos painéis.
 
 ## Teste rápido
 
-Com Node.js, execute `node testes/portal.cjs` na raiz e abra http://127.0.0.1:8195/ sem fragmento na URL. O servidor local encerra após quatro minutos. A página de teste abre cada cartão, aciona o botão principal ou a primeira casa do Campo Minado e reinicia. Confira os textos dos botões até aparecer “Fim”. O Campo Minado não tem botão de início e pode aparecer sem texto. O teste não simula partidas completas.
+Com Node.js, execute `node testes/portal.cjs` na raiz e abra http://127.0.0.1:8195/ sem fragmento na URL. O servidor local encerra após quatro minutos. A página de teste abre cada cartão, inicia a partida, pausa com **P**, verifica que o jogo fica congelado, retoma pelo botão e reinicia. Confira o resultado de cada jogo até aparecer “Fim”. O teste não simula partidas completas.

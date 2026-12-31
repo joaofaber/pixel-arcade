@@ -27,9 +27,15 @@ function sound(kind){
   });
  }catch(e){}
 }
-let C,N,M,cells,started,done,lost,flagMode,clock;
+let C,N,M,cells,started,done,lost,flagMode,elapsed;
+const motor=ArcadeMotor.criar({atualizar(dt){
+ elapsed+=dt;
+ const time=String(Math.min(999,Math.floor(elapsed))).padStart(3,'0');
+ if($('timer').textContent!==time)$('timer').textContent=time;
+}});
 const presets=[{side:9,mines:[10,15,20]},{side:12,mines:[18,27,36]},{side:16,mines:[32,48,64]}];
 // Ícones carregados de sprites/campo-minado.js.
+// Converte o índice da casa em linha e coluna para localizar até oito vizinhas.
 function neighbors(i){
  const out=[],x=i%C,y=Math.floor(i/C);
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
@@ -41,7 +47,8 @@ function lockSettings(locked){
  $('size').disabled=locked;$('difficulty').disabled=locked;
 }
 function reset(){
- clearInterval(clock);
+ motor.parar();
+ elapsed=0;
  lockSettings(false);
  let p=presets[Number($('size').value)];
  C=p.side;N=C*C;M=p.mines[Number($('difficulty').value)];
@@ -57,29 +64,31 @@ function reset(){
  });
  $('timer').textContent='000';$('status').textContent='Clique em uma casa para começar.';face('ready');render();
 }
+// As minas só aparecem na primeira abertura. A casa escolhida e suas vizinhas ficam livres.
 function begin(i){
- started=true;let start=Date.now();
- clock=setInterval(()=>{$('timer').textContent=String(Math.min(999,Math.floor((Date.now()-start)/1000))).padStart(3,'0')},250);
+ started=true;motor.iniciar();
  let safe=new Set([i,...neighbors(i)]),pool=cells.map((_,j)=>j).filter(j=>!safe.has(j));
  for(let k=0;k<M;k++){let p=Math.floor(Math.random()*pool.length);cells[pool.splice(p,1)[0]].mine=true}
  cells.forEach((c,j)=>c.n=neighbors(j).filter(k=>cells[k].mine).length);
 }
+// Usa uma pilha de casas pendentes. Uma casa sem minas vizinhas permite abrir as casas ao redor.
 function reveal(i){
  let stack=[i];while(stack.length){let j=stack.pop(),c=cells[j];
  if(c.open||c.flag||c.mine)continue;c.open=true;if(!c.n)stack.push(...neighbors(j));}
 }
+// Separa marcar e abrir. A vitória só vem após abrir todas as casas seguras.
 function act(i,mark){
- if(done||cells[i].open)return;
+ if(motor.pausado||done||cells[i].open)return;
  if(mark){
   if(!cells[i].flag&&cells.filter(c=>c.flag).length>=M)return;
   lockSettings(true);cells[i].flag=!cells[i].flag;sound('flag');
  }
  else{
   if(cells[i].flag)return;lockSettings(true);if(!started)begin(i);
-  if(cells[i].mine){cells[i].open=true;done=true;lost=true;clearInterval(clock);sound('blast');$('status').textContent='BOOM! Fim de jogo.';face('lost')}
+  if(cells[i].mine){cells[i].open=true;done=true;lost=true;motor.parar();sound('blast');$('status').textContent='BOOM! Fim de jogo.';face('lost')}
   else{reveal(i);sound('safe')}
   if(!done&&cells.filter(c=>c.open).length===N-M){
-   done=true;clearInterval(clock);cells.filter(c=>c.mine).forEach(c=>c.flag=true);
+   done=true;motor.parar();cells.filter(c=>c.mine).forEach(c=>c.flag=true);
    $('status').textContent='Voce venceu!';face('won');
   }
   if(!done)$('status').textContent='Encontre as casas seguras.';
@@ -103,6 +112,7 @@ $('flag').onclick=()=>{flagMode=true;render()};
 ArcadeAtalhos.instalar({
  aviso:'R reinicia · Espaço abre a casa selecionada',
  reiniciar(){reset()},
+ pausar:motor.alternarPausa,
  espaco(e){if(e.target?.matches?.('.cell'))e.target.click()}
 });
 reset();

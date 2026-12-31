@@ -1,5 +1,5 @@
 function down(key){
- if(state!=='playing')return;
+ if(state!=='playing'||motor.pausado)return;
  if(keys.has(key))return;
  keys.add(key);engines[game].press?.(key);
  if((game==='frogger'&&['left','right','up','down'].includes(key))||
@@ -20,6 +20,7 @@ function setFireSource(source,pressed){
 function clearFire(){fireSources.clear();up('fire')}
 const keyMap={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',' ':'fire',a:'left',d:'right',w:'up',s:'down'};
 document.addEventListener('keydown',e=>{
+ if(motor.pausado)return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea'))return;
  const key=e.code==='Space'?'fire':keyMap[e.key]||keyMap[e.key.toLowerCase()];if(!key)return;
  if(game==='invaders'&&key==='fire'&&state==='playing'){
@@ -44,11 +45,12 @@ window.addEventListener('message',e=>{
 });
 window.addEventListener('pointerup',e=>setFireSource('pointer:'+e.pointerId,false),true);
 window.addEventListener('pointercancel',e=>setFireSource('pointer:'+e.pointerId,false),true);
-function clearInput(){keys.clear();repeatTimers.clear();clearFire();previous=0}
+function clearInput(){keys.clear();repeatTimers.clear();clearFire();motor.zerarQuadro()}
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 window.addEventListener('pagehide',clearInput);
 $('action').onclick=()=>{
+ if(motor.pausado)return;
  if(game==='impulso'){
   if(state!=='playing')start();
   else engines.impulso.press('fire');return;
@@ -87,6 +89,7 @@ for(const [key,text] of controlSets[game]){
 }
 function pointerPosition(e){return (e.clientX-canvas.getBoundingClientRect().left)*W/canvas.getBoundingClientRect().width}
 canvas.addEventListener('pointerdown',e=>{
+ if(motor.pausado)return;
  if(game==='impulso'){e.preventDefault();if(state!=='playing')start();else engines.impulso.press('fire');return}
  if(game==='breakout'){
   e.preventDefault();
@@ -100,6 +103,6 @@ canvas.addEventListener('pointerdown',e=>{
  if(game==='breakout'){canvas.setPointerCapture(e.pointerId);model.p=Math.max(0,Math.min(W-model.pWidth,pointerPosition(e)-model.pWidth/2))}
 });
 canvas.addEventListener('pointermove',e=>{
- if(game==='breakout'&&state==='playing'&&canvas.hasPointerCapture(e.pointerId))
+ if(game==='breakout'&&state==='playing'&&!motor.pausado&&canvas.hasPointerCapture(e.pointerId))
   model.p=Math.max(0,Math.min(W-model.pWidth,pointerPosition(e)-model.pWidth/2));
 });

@@ -18,12 +18,14 @@ const server = http.createServer((req,res) => {
     res.end(body);
   });
 });
-server.listen(8195,'127.0.0.1',()=>console.log('http://127.0.0.1:8195/'));
+const port = Number(process.env.PIXEL_ARCADE_TEST_PORT ?? 8195);
+server.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port+'/'));
 setTimeout(()=>server.close(),240000).unref();
 
 async function testar() {
   const results = document.createElement('pre');
   document.body.prepend(results);
+  const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
   const links = document.querySelectorAll('.play');
   if (links.length !== 13) throw Error('Catálogo incompleto');
   for (const link of links) {
@@ -31,6 +33,12 @@ async function testar() {
     link.click();
     await loaded;
     const doc = player.contentDocument;
+    const id = link.hash.slice(1);
+    const gamePath = '/jogos/'+id+'/';
+    const scripts = [...doc.scripts].map(script=>new URL(script.src,doc.URL).pathname);
+    if (new URL(doc.URL).pathname !== gamePath+'index.html' || !scripts.includes(gamePath+id+'.js')) {
+      throw Error('Página ou arquivo próprio ausente em '+link.hash);
+    }
     const btn = doc.querySelector('#action') || doc.querySelector('#board button');
     results.textContent += link.hash+' ';
     if (link.hash === '#breakout') {
@@ -38,9 +46,27 @@ async function testar() {
     } else {
       btn.click();
     }
-    await new Promise(resolve=>setTimeout(resolve,250));
+    await wait(150);
     results.textContent += btn.textContent+' ';
+    const pause = doc.querySelector('.pause-control');
+    if (!pause || pause.disabled) throw Error('Pausa indisponível em '+link.hash);
+    const pressP = () => doc.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',key:'p',bubbles:true}));
+    pressP();
+    if (!doc.querySelector('.game-paused') || pause.textContent !== 'CONTINUAR (P)') {
+      throw Error('P não pausou '+link.hash);
+    }
+    const snapshot = () => doc.querySelector('canvas')?.toDataURL() ?? (
+      doc.querySelector('#board').innerHTML + (doc.querySelector('#timer')?.textContent ?? '')
+    );
+    const before = snapshot();
+    await wait(1100);
+    if (snapshot() !== before) throw Error('Partida mudou durante a pausa em '+link.hash);
+    pause.click();
+    if (doc.querySelector('.game-paused') || pause.disabled) throw Error('Botão não retomou '+link.hash);
+    pressP();
     doc.querySelector('#reset').click();
+    if (!pause.disabled || doc.querySelector('.game-paused')) throw Error('Reinício manteve a pausa em '+link.hash);
+    results.textContent += '[pausa OK] ';
     results.textContent += btn.textContent+'\n';
   }
   results.textContent += 'Fim';

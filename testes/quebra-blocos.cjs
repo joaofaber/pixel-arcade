@@ -52,7 +52,7 @@ http.createServer((req,res)=>{
  fs.readFile(filename,'utf8',(error,body)=>{
   if(error)return res.writeHead(404).end();
   res.setHeader('Content-Type',(types[path.extname(filename).slice(1)]||'text/plain')+'; charset=utf-8');
-  if(url.searchParams.has('verify')&&url.pathname==='/jogos/arcade.html')body=body.replace('</body>','<script>'+verification+'</script></body>');
+  if(url.searchParams.has('verify')&&url.pathname==='/jogos/breakout/index.html')body=body.replace('</body>','<script>'+verification+'</script></body>');
   res.end(body);
  });
-}).listen(8196,'127.0.0.1',()=>console.log('http://127.0.0.1:8196/jogos/arcade.html?game=breakout&verify'));
+}).listen(8196,'127.0.0.1',()=>console.log('http://127.0.0.1:8196/jogos/breakout/index.html?verify'));

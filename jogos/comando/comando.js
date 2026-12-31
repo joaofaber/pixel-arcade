@@ -15,12 +15,14 @@ extraGames.comando = function(api) {
     cursor = {x:160,y:150}; wave = 1; rest = 0; selectScene(); beginWave();
     api.setLives(6, 'city');
   }
+  // Cada onda define quantos mísseis inimigos ainda precisam aparecer, até o limite de 30.
   function beginWave() { pending = Math.min(30, 6 + wave * 2); spawn = .7; }
   function muzzle(base){
     const dx=cursor.x-base,dy=cursor.y-326;
     const scale=14/Math.hypot(dx,dy);
     return {x:Math.round(base+dx*scale),y:Math.round(326+dy*scale)};
   }
+  // A base mais próxima da mira dispara. As três bases usam a mesma munição.
   function launch() {
     if (rest > 0) return;
     if (!ammo) { api.beep(180); return; }
@@ -36,6 +38,7 @@ extraGames.comando = function(api) {
     if (fire) launch();
   }
   function press(key) { if (key === 'fire') launch(); }
+  // Cada míssil escolhe como destino uma cidade que ainda está de pé.
   function spawnEnemy() {
     const targets = cities.filter(c => c.alive);
     if (!targets.length) return;
@@ -54,6 +57,7 @@ extraGames.comando = function(api) {
     aim(cursor.x+dx*130*dt,cursor.y+dy*130*dt,false);
     spawn -= dt;
     if (pending > 0 && spawn <= 0) { spawnEnemy(); pending--; spawn = Math.max(.38,1.2-wave*.07); }
+    // O míssil de defesa viaja até a mira, onde inicia uma explosão temporária.
     for (const s of shots) {
       const distance = Math.hypot(s.tx-s.x,s.ty-s.y), travel = 220*dt;
       if (distance <= travel) { s.done = true; blasts.push({x:s.tx,y:s.ty,age:0}); }
@@ -70,6 +74,7 @@ extraGames.comando = function(api) {
         blasts.push({x:m.tx,y:m.ty,age:0}); api.beep(160);
       } else {
         m.x += (m.tx-m.x)*travel/distance; m.y += (m.ty-m.y)*travel/distance;
+        // Um míssil interceptado também explode e pode causar uma reação em cadeia.
         if (blasts.some(b => Math.hypot(b.x-m.x,b.y-m.y) < radius(b))) {
           m.done = true; blasts.push({x:m.x,y:m.y,age:0}); api.points(25); api.beep(700);
         }
@@ -77,6 +82,7 @@ extraGames.comando = function(api) {
     }
     incoming = incoming.filter(m => !m.done);
     if (!cities.some(c => c.alive)) { api.end('Todas as cidades foram perdidas.'); return; }
+    // Quando sobram apenas as cidades e a munição, ambas dão pontos antes da próxima onda.
     if (!pending && !incoming.length && !shots.length && !blasts.length) {
       api.points(cities.filter(c=>c.alive).length*100 + ammo*5);
       rest = 2; api.beep(760);
@@ -125,4 +131,12 @@ extraGames.comando = function(api) {
     if (rest > 0) text('PRÓXIMA ONDA',160,172,15);
   }
   return {init,step,draw,press,aim};
+};
+
+extraGames['comando'].config={
+  name:"Míssil Comando",
+  help:"Toque ou clique para mirar e lançar. Use setas ou WASD e Espaço no teclado.",
+  buttons:[["up","↑"],["left","←"],["down","↓"],["right","→"]],
+  action:"LANÇAR",
+  intro:"Proteja as cidades"
 };

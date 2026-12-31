@@ -1,8 +1,10 @@
 const $=id=>document.getElementById(id);
 const W=7,H=12,board=$('board');
 const tiles=Array.from({length:W*H},()=>{let e=document.createElement('div');e.className='cell';board.append(e);return e});
-let rows,row,x,dir,width,score,state,last,acc,frame,moves;
+let rows,row,x,dir,width,score,state,acc,moves;
+const motor=ArcadeMotor.criar({atualizar:loop});
 let initialDirections=[];
+// Os sentidos iniciais alternam em pares. O primeiro de cada par é sorteado.
 function nextInitialDirection(){
  if(!initialDirections.length){
   const first=Math.random()<0.5?-1:1;
@@ -11,8 +13,8 @@ function nextInitialDirection(){
  return initialDirections.pop();
 }
 function setup(){
- cancelAnimationFrame(frame);
- rows=[];row=0;x=0;dir=1;width=3;score=0;state='ready';last=0;acc=0;moves=0;
+ motor.parar();
+ rows=[];row=0;x=0;dir=1;width=3;score=0;state='ready';acc=0;moves=0;
  x=Math.floor((W-width)/2);dir=0;
  $('action').textContent='COMEÇAR';$('status').textContent='Alinhe os blocos e suba até o topo!';draw();
 }
@@ -31,35 +33,38 @@ function draw(){
  $('score').textContent='PTS '+String(score).padStart(3,'0');
 }
 function speed(){return Math.max(85,310-row*18)}
-function loop(t){
+// Acumula o tempo do motor e avança a fileira móvel em passos de uma coluna.
+function loop(dt){
  if(state!=='playing')return;
- if(!last)last=t;
- acc+=Math.min(t-last,100);last=t;
+ acc+=dt*1000;
  while(acc>=speed()){
   acc-=speed();
   if(x+dir<0||x+dir>W-width)dir*=-1;
   x+=dir;moves++;
  }
- draw();frame=requestAnimationFrame(loop);
+ draw();
 }
 function play(){
+ if(motor.pausado)return;
  if(state==='won'||state==='lost'){setup();start();return}
  if(state==='ready'){start();return}
  if(state!=='playing')return;
  if(moves<1)return;
  let blocks=Array.from({length:width},(_,i)=>x+i);
+ // Depois da primeira fileira, só ficam os blocos apoiados na fileira anterior.
  let kept=row===0?blocks:blocks.filter(c=>rows[row-1].includes(c));
  if(!kept.length){
-  state='lost';cancelAnimationFrame(frame);$('status').textContent='Sem encaixe! Fim de jogo.';$('action').textContent='JOGAR NOVAMENTE';tone(130);draw();return;
+  state='lost';motor.parar();$('status').textContent='Sem encaixe! Fim de jogo.';$('action').textContent='JOGAR NOVAMENTE';tone(130);draw();return;
  }
  rows.push(kept);score+=kept.length*10;row++;
  tone(420+row*35);
  if(row===H){
-  state='won';cancelAnimationFrame(frame);$('status').textContent='Você venceu! Torre completa.';$('action').textContent='JOGAR NOVAMENTE';draw();return;
+  state='won';motor.parar();$('status').textContent='Você venceu! Torre completa.';$('action').textContent='JOGAR NOVAMENTE';draw();return;
  }
  width=kept.length;
+ // A partir da sexta fileira, a peça móvel fica limitada a dois blocos.
  if(row===5)width=Math.min(width,2);
- chooseSide();acc=0;last=0;moves=0;
+ chooseSide();acc=0;motor.zerarQuadro();moves=0;
  $('status').textContent=kept.length<blocks.length?'Blocos desalinhados removidos.':'Continue alinhando!';
  draw();
 }
@@ -76,14 +81,14 @@ function start(){
   x=Math.floor((W-width)/2);
   dir=nextInitialDirection();
  }
- state='playing';$('action').textContent='FIXAR BLOCO';$('status').textContent='Pressione para fixar os blocos.';last=0;acc=0;frame=requestAnimationFrame(loop);draw();
+ state='playing';$('action').textContent='FIXAR BLOCO';$('status').textContent='Pressione para fixar os blocos.';acc=0;motor.iniciar();draw();
 }
 $('action').onclick=play;$('reset').onclick=setup;
 document.addEventListener('keydown',e=>{
  if(e.code==='Space'||e.key==='Enter'){
-  if(e.target===$('reset')&&e.key==='Enter')return;
+  if(e.target.matches?.('.pause-control')||(e.target===$('reset')&&e.key==='Enter'))return;
   e.preventDefault();if(!e.repeat)play();
  }
 });
-ArcadeAtalhos.instalar({reiniciar:setup,espaco(){play()}});
+ArcadeAtalhos.instalar({reiniciar:setup,pausar:motor.alternarPausa,espaco(){play()}});
 setup();

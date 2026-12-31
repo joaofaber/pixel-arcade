@@ -42,6 +42,7 @@ extraGames['rota-estelar']=function(api){
   };
   let pickups,weapon,shield,bombFlash,bombPaths;
 
+  // Recria o cenário e os inimigos do setor. A arma equipada acompanha a nave até perder uma vida.
   function startSector(n){
     index=n;
     sector=sectors[n];
@@ -74,6 +75,7 @@ extraGames['rota-estelar']=function(api){
     return enemy;
   }
 
+  // Cria o chefe do setor e, nos casos especiais, a segunda nave gêmea ou os três canhões da Fortaleza.
   function beginBoss(){
     bossArrived=true;
     const {boss,hp,scale}=sector;
@@ -122,6 +124,7 @@ extraGames['rota-estelar']=function(api){
     ship.y=clamp(ship.y+dy*distance,TOP+h,BOTTOM-h);
   }
 
+  // Os elos percorrem a mesma trajetória da cabeça com atraso. A quantidade cai conforme o chefe perde vida.
   function moveSnake(e){
     const length=e.boss?Math.ceil(e.hp/(3*bossHealthMultiplier)):e.hp-1;
     e.tail=[];
@@ -261,6 +264,7 @@ extraGames['rota-estelar']=function(api){
       e.tail.some(part=>overlaps(point,part,w+linkRadius,h+linkRadius));
   }
 
+  // Resolve o escudo e a vida do alvo antes de contabilizar pontos e sortear um item.
   function damageEnemy(e,x,y){
     impact(x,y,4);
     if(e.shield)return;
@@ -280,6 +284,7 @@ extraGames['rota-estelar']=function(api){
     }
   }
 
+  // O escudo tem duração. A bomba limpa ameaças comuns e os dois poderes de tiro substituem a arma equipada.
   function collectPower(type){
     api.beep(920,.12);
     if(type==='shield'){
@@ -311,6 +316,7 @@ extraGames['rota-estelar']=function(api){
     pickups=pickups.filter(item=>!item.collected&&item.x>-8);
   }
 
+  // As chuvas alternam a borda de entrada. Os fragmentos também podem atingir inimigos.
   function moveAsteroids(dt){
     if(time>=rain.next){
       if(rain.remaining===0)rain.remaining=4;
@@ -363,6 +369,7 @@ extraGames['rota-estelar']=function(api){
     }
   }
 
+  // Testa o trecho percorrido pelo tiro no quadro, incluindo o deslocamento diagonal.
   function hitEnemies(dt){
     for(const shot of shots){
       const travel=260*dt;
@@ -458,6 +465,7 @@ extraGames['rota-estelar']=function(api){
       if(travel<1)return;
     }else if(age<breakAt+.46)return;
 
+    // A recompensa vem após a animação, antes de preparar o próximo setor ou mostrar a vitória.
     api.addLife();
     if(index===sectors.length-1){
       api.end('Nave-mãe destruída. Missão cumprida!',true);
@@ -481,6 +489,7 @@ extraGames['rota-estelar']=function(api){
     movePickups(dt);
     if(keys.has('fire'))shoot();
     const waveSize=sector.wave.length;
+    // O número de inimigos que já entraram indica a onda e o próximo inimigo da formação.
     const wave=Math.floor(encounter/waveSize);
     const position=encounter%waveSize;
     if(wave<waveCount&&time>=wave*waveDuration+1+position*1.35){
@@ -699,4 +708,12 @@ extraGames['rota-estelar']=function(api){
   }
 
   return {init,step,draw,phaseTitle,powerIcons,press(key){if(key==='fire')shoot();}};
+};
+
+extraGames['rota-estelar'].config={
+  name:"Rota Estelar",
+  height:192,
+  help:"Use as setas ou WASD para mover. Segure Espaço ou Disparar para atirar.",
+  buttons:[["up","↑"],["left","←"],["down","↓"],["right","→"]],
+  action:"DISPARAR"
 };

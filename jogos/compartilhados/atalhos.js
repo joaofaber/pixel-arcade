@@ -10,18 +10,21 @@ const ArcadeAtalhos = (() => {
     if(e.ctrlKey||e.metaKey||e.altKey)return null;
     if(e.target?.closest?.('input,select,textarea,[contenteditable="true"]'))return null;
     if(e.code==='KeyR'||e.key?.toLowerCase()==='r')return 'reiniciar';
+    if(e.code==='KeyP'||e.key?.toLowerCase()==='p')return 'pausar';
     if(!e.shiftKey&&(e.code==='Space'||e.key===' '))return 'espaco';
     return null;
   }
   function instalar(acoes) {
     document.addEventListener('keydown',e=>{
-      const atalho=tecla(e);if(!atalho)return;
+      const atalho=tecla(e);if(!atalho||!acoes[atalho])return;
+      if(atalho==='espaco'&&e.target?.matches?.('.pause-control'))return;
       e.preventDefault();e.stopImmediatePropagation();
       if(!e.repeat)acoes[atalho]?.(e);
     },true);
     window.addEventListener('message',e=>{
       if(e.source!==window.parent||e.data?.type!==mensagem)return;
       if(e.data.atalho==='reiniciar'&&e.data.pressionado)acoes.reiniciar?.();
+      if(e.data.atalho==='pausar'&&e.data.pressionado)acoes.pausar?.();
       if(e.data.atalho==='espaco') {
         if(e.data.pressionado)acoes.espaco?.({target:document.body});
         else window.dispatchEvent(new KeyboardEvent('keyup',{key:' ',code:'Space',bubbles:true}));
@@ -47,7 +50,7 @@ const ArcadeAtalhos = (() => {
       e.preventDefault();if(e.repeat)return;
       if(atalho==='espaco')espacoEnviado=true;
       destino.postMessage({type:mensagem,atalho,pressionado:true},'*');
-      if(atalho==='reiniciar')destino.focus();
+      if(atalho==='reiniciar'||atalho==='pausar')destino.focus();
     },true);
     document.addEventListener('keyup',e=>{
       if(!espacoEnviado||!(e.code==='Space'||e.key===' '))return;
