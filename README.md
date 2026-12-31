@@ -32,7 +32,7 @@ Abra `index.html` no navegador. O portal usa HTML, CSS e JavaScript sem instala�
 | Campo Minado | campo-minado/ | campo-minado.js |
 | Empilhar | stacker/ | stacker.js |
 
-Abra o `index.html` da pasta de um jogo para jogá-lo diretamente. Cada página carrega sua própria lógica e os recursos necessários. `jogos/compartilhados/motor.js` controla o relógio e o botão **Pausar (P)** nos 13 jogos. Os arquivos `motor-arcade.js` e `motor-canvas.js` conectam o motor aos respectivos painéis.
+Abra o `index.html` da pasta de um jogo para jogá-lo diretamente. Cada página carrega sua própria lógica e os recursos necessários. `jogos/compartilhados/motor.js` controla o relógio dos 13 jogos e a pausa por botão ou pela tecla **P**, exceto em Campo Minado e Empilhar. Os arquivos `motor-arcade.js` e `motor-canvas.js` conectam o motor aos respectivos painéis.
 
 ## Teste rápido
 
