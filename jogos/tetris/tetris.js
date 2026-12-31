@@ -1,6 +1,7 @@
 if (game === 'tetris') {
   // Tetris
   function piece(){const shape=shapes[Math.floor(Math.random()*shapes.length)].map(r=>r.slice());return {shape,x:Math.floor((10-shape[0].length)/2),y:0}}
+  // A posição é válida se os quadrados ocupados da peça estiverem dentro do tabuleiro e livres.
   function fits(p,grid){
    return p.shape.every((r,y)=>r.every((v,x)=>!v||(p.x+x>=0&&p.x+x<10&&p.y+y>=0&&p.y+y<20&&!grid[p.y+y][p.x+x])));
   }
@@ -8,6 +9,7 @@ if (game === 'tetris') {
    init(){return {scene:sortearCenarioEncaixe(),grid:Array.from({length:20},()=>Array(10).fill(0)),p:piece(),next:piece(),timer:0,lines:0,dropping:false,dropProgress:0}},
    press(k){
     const m=model;if(m.dropping)return;
+    // Testa a mudança numa cópia antes de aplicá-la à peça atual.
     const p=m.p;let q={...p,shape:p.shape.map(r=>r.slice())};
     if(k==='left')q.x--;else if(k==='right')q.x++;else if(k==='down')q.y++;
     else if(k==='up')q.shape=q.shape[0].map((_,x)=>q.shape.map(r=>r[x]).reverse());
@@ -18,11 +20,13 @@ if (game === 'tetris') {
     else return;
     if(fits(q,m.grid)){m.p=q;beep(390);if(k==='down')score++}
    },
+   // Fixa a peça, remove as linhas completas e traz a próxima peça para o topo.
    lock(){
     const m=model;for(let y=0;y<m.p.shape.length;y++)for(let x=0;x<m.p.shape[y].length;x++)
      if(m.p.shape[y][x])m.grid[m.p.y+y][m.p.x+x]=1;
     beep(230,.06);
     const remaining=m.grid.filter(r=>r.some(v=>!v)),cleared=20-remaining.length;
+    // A pontuação cresce com o quadrado das linhas removidas de uma vez.
     if(cleared){
      m.lines+=cleared;score+=100*cleared*cleared;
      beep(620,.08,.06);beep(820,.12,.14);
@@ -33,6 +37,7 @@ if (game === 'tetris') {
    },
    update(dt){
     const m=model;
+    // A queda rápida percorre uma linha por vez para que a peça pare no primeiro contato.
     if(m.dropping){
      m.dropProgress+=dt*75;
      while(m.dropProgress>=1){

@@ -8,7 +8,7 @@ const path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,'../jogos',file,'rota-estelar.js'),'utf8');
 vm.runInContext(read('sprites'),context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../jogos/sprites/cenarios-rota-estelar.js'),'utf8'),context);
-vm.runInContext(read('novos').replace('return {init,',
+vm.runInContext(read('rota-estelar').replace('return {init,',
   'return {inspect:()=>({enemies,ship,index,shots,hostile,playerSize,rocks,fragments,phase,encounter,time}),spawn,startSector,init,'),context);
 let pauses=0,won=false,damage=0,score=0,lifeRewards=0;
 const visual={rect(...args){assert(args.slice(0,4).every(Number.isFinite));},text(){}};

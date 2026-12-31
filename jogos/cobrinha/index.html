@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cobrinha</title>
-<link rel="stylesheet" href="paleta.css">
-<link rel="stylesheet" href="cobrinha/cobrinha.css">
-<link rel="stylesheet" href="interface.css">
-<link rel="stylesheet" href="controles.css">
+<link rel="stylesheet" href="../compartilhados/paleta.css">
+<link rel="stylesheet" href="../compartilhados/cobrinha.css">
+<link rel="stylesheet" href="../compartilhados/interface.css">
+<link rel="stylesheet" href="../compartilhados/controles.css">
+</head>
+<body>
 <div class="phone"><main>
 <h1>Cobrinha</h1>
 <div class="settings"><label for="speed">VELOCIDADE</label>
@@ -18,8 +21,10 @@
 <p id="status" aria-live="polite"> </p>
 <p class="shortcut-help">Setas ou WASD para mover.</p>
 </main></div>
-<script src="sprites/cobrinha.js"></script>
-<script src="atalhos.js"></script>
-<script src="cobrinha/cobrinha.js"></script>
-<script src="frame-size.js"></script>
+<script src="../sprites/cobrinha.js"></script>
+<script src="../compartilhados/atalhos.js?v=3"></script>
+<script src="../compartilhados/motor.js?v=3"></script>
+<script src="cobrinha.js"></script>
+<script src="../compartilhados/frame-size.js"></script>
+</body>
 </html>

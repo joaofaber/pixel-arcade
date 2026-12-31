@@ -1,6 +1,0 @@
-.cell{aspect-ratio:1;min-width:0;background:var(--game-mid);box-shadow:inset 2px 2px var(--game-light),inset -2px -2px var(--game-mid)}
-.cell.fixed{background:var(--game-light);box-shadow:inset 2px 2px var(--game-mid),inset -2px -2px var(--game-dark)}
-.cell.moving{background:var(--game-dark);box-shadow:inset 2px 2px var(--game-mid),inset -2px -2px var(--game-light)}
-.cell.target{background:var(--game-mid);box-shadow:inset 0 0 0 1px var(--game-dark)}
-.cell.target.moving{background:var(--game-dark)}
-@media(max-height:760px){.cell{aspect-ratio:1.35}}

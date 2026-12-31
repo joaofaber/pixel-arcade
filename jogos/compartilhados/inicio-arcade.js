@@ -1,7 +1,9 @@
 reset();
 ArcadeAtalhos.instalar({
  reiniciar:reset,
+ pausar:motor.alternarPausa,
  espaco(){
+  if(motor.pausado)return;
   if(state!=='playing'){
    start();return;
   }

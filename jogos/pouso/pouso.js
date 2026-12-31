@@ -11,6 +11,7 @@ extraGames.pouso=function(api){
     terra:{g:9.80,wind:10,motor:194,verticalLimit:30}
   };
   let world,windMode,windStrength,windBonus,wind,drift,planes;
+  // Se o vento for aleatório, sorteia a intensidade da fase. Isso altera a tolerância horizontal e o bônus.
   function selectWind(){
     windStrength=windMode===-1?[0,10,19][Math.floor(Math.random()*3)]:windMode;
     horizontalLimit=windStrength===19?24:windStrength===10?18:12;
@@ -18,6 +19,7 @@ extraGames.pouso=function(api){
   }
   let level,pads,ground,ship,fuel,time,thrust,pause,result,won;
   function prepare(){
+    // Cada fase define duas plataformas com larguras, posições e valores diferentes.
     const targets=[160,96,238,68,204,124,252];
     const x=targets[(level-1)%targets.length];
     const minimumHalf=11;
@@ -26,6 +28,7 @@ extraGames.pouso=function(api){
       {x,half,y:304-(level%3)*8,points:level*(half===minimumHalf?200:100)},
       {x:x>=160?50:270,half:minimumHalf,y:304-((level+1)%3)*8,points:level*200}
     ];
+    // A altura de cada coluna do solo serve tanto para desenhar quanto para testar o contato.
     ground=Array.from({length:160},(_,i)=>{
       const pad=pads.find(p=>Math.abs(i*2-p.x)<p.half+32);
       const d=pad?Math.abs(i*2-pad.x)-pad.half:32;
@@ -49,6 +52,7 @@ extraGames.pouso=function(api){
     selectWind();
     level=1;api.setLives(3,'lander');prepare();
   }
+  // Um pouso exige que a nave esteja sobre a plataforma e respeite os limites de ângulo, deriva e queda.
   function contact(aircraft=false){
     const s=ship;
     const pad=pads.find(p=>Math.abs(s.x-p.x)+6<=p.half);
@@ -99,6 +103,7 @@ extraGames.pouso=function(api){
     if(s.angle>Math.PI)s.angle-=2*Math.PI;
     if(s.angle<-Math.PI)s.angle+=2*Math.PI;
     thrust=fuel>0&&(keys.has('up')||keys.has('fire'));
+    // O combustível disponível limita por quanto tempo o propulsor pode agir no quadro.
     const burn=thrust?Math.min(dt,fuel/10):0;
     fuel=Math.max(0,fuel-burn*10);
     wind=windAt(time);drift+=wind*dt*4;
@@ -326,4 +331,12 @@ extraGames.pouso=function(api){
     }
   }
   return {init,step,draw,press};
+};
+
+extraGames['pouso'].config={
+  name:"Pouso Celeste",
+  help:"← → ou A/D inclinam. Use a direção oposta para nivelar. Segure Espaço, ↑ ou W para frear. Limite vertical na Lua, Marte e Terra de 24, 27 e 30. Limite horizontal sem vento, leve ou forte de 12, 18 ou 24. Giro na Lua, Marte e Terra vale 50, 100 e 200 pontos ao pousar.",
+  buttons:[["left","←"],["right","→"]],
+  action:"PROPULSOR",
+  intro:"Pouse na plataforma"
 };

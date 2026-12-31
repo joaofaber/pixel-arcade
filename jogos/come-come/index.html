@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come-come</title>
+<link rel="stylesheet" href="../compartilhados/paleta.css">
+<link rel="stylesheet" href="../compartilhados/novos.css">
+<link rel="stylesheet" href="../compartilhados/interface.css">
+<link rel="stylesheet" href="../compartilhados/controles.css">
+</head>
+<body data-game="come-come">
+<div class="phone"><main>
+<h1 id="title">COME-COME</h1>
+<div class="hud">
+  <span id="score">PTS 000</span>
+  <button id="reset">REINICIAR</button>
+  <div class="hud-lives">
+    <span id="lives"></span>
+  </div>
+</div>
+<canvas id="screen" width="320" height="360" aria-label="Área do jogo"></canvas>
+<div id="controls" class="controls"></div>
+<button id="action">COMEÇAR</button>
+<p id="status" aria-live="polite"> </p>
+<p id="help" class="help"></p>
+</main></div>
+<script src="../compartilhados/atalhos.js?v=3"></script>
+<script src="../compartilhados/motor.js?v=3"></script>
+<script src="../sprites/novos.js"></script>
+<script src="../compartilhados/visual.js"></script>
+<script src="come-come.js"></script>
+<script src="../compartilhados/motor-canvas.js?v=4"></script>
+<script src="../compartilhados/frame-size.js"></script>
+</body>
+</html>

@@ -1,25 +1,13 @@
 // Controles e ciclo de vida dos jogos adicionais.
 (() => {
-  const definitions={
-    pouso:{name:'Pouso Celeste',help:'← → ou A/D inclinam. Use a direção oposta para nivelar. Segure Espaço, ↑ ou W para frear. Limite vertical na Lua, Marte e Terra de 24, 27 e 30. Limite horizontal sem vento, leve ou forte de 12, 18 ou 24. Giro na Lua, Marte e Terra vale 50, 100 e 200 pontos ao pousar.',
-      buttons:[['left','←'],['right','→']],action:'PROPULSOR',intro:'Pouse na plataforma'},
-    comando:{name:'Míssil Comando',help:'Toque ou clique para mirar e lançar. Use setas ou WASD e Espaço no teclado.',
-      buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],action:'LANÇAR',intro:'Proteja as cidades'},
-    asteroides:{name:'Asteroides',help:'← → ou A D giram · ↑ ou W acelera · Espaço dispara.',
-      buttons:[['up','↑'],['left','←'],['right','→']],action:'DISPARAR',intro:'Desvie dos asteroides'},
-    'rota-estelar':{name:'Rota Estelar',height:192,help:'Use as setas ou WASD para mover. Segure Espaço ou Disparar para atirar.',
-      buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],action:'DISPARAR'},
-    'come-come':{name:'Come-come',help:'Use setas, WASD, os botões ou deslize no labirinto. Os pontos grandes permitem perseguir os fantasmas.',
-      buttons:[['up','↑'],['left','←'],['down','↓'],['right','→']],intro:'Coma os pontos'}
-  };
-  const requested=new URLSearchParams(location.search).get('game');
-  const id=Object.hasOwn(definitions,requested)?requested:'comando',def=definitions[id];
-  document.body.dataset.game=id;
+  const id=document.body.dataset.game;
+  const def=extraGames[id].config;
   const $=s=>document.getElementById(s),canvas=$('screen'),ctx=canvas.getContext('2d');
   if(def.height)canvas.height=def.height;
   ctx.imageSmoothingEnabled=false;
   const visual=makeArcadeVisual(ctx),keys=new Set(),sources=new Map();
-  let state='ready',score=0,lives=3,lifeKind='ship',previous=0,frame=0,audio,engine;
+  let state='ready',score=0,lives=3,lifeKind='ship',audio,engine,swipe=null;
+  const motor=ArcadeMotor.criar({atualizar:loop,limite:.035,limparEntrada:clearInput});
   $('title').textContent=def.name.toUpperCase();document.title=def.name;$('help').textContent=def.help;
   function beep(freq=500,duration=.06) {
     try {
@@ -53,14 +41,16 @@
     const shape=lifeKind==='lander'?'lander':lifeKind==='city'?'city':lifeKind==='eater'?'eater':'ship';
     el.innerHTML=Array.from({length:lives},()=>'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">'+ArcadePixels.svg(shape,1,1,1).replace('var(--cover-ink)','currentColor')+'</svg>').join('');
   }
-  function clearInput(){keys.clear();sources.clear();previous=0;}
+  function clearInput(){keys.clear();sources.clear();swipe=null;motor.zerarQuadro();}
   function end(message,won=false) {
-    $('world').disabled=$('wind').disabled=false;
+    motor.parar();
+    if(id==='pouso')$('world').disabled=$('wind').disabled=false;
     state=won?'won':'lost';clearInput();$('status').textContent=message;
     $('action').disabled=false;$('action').textContent='JOGAR NOVAMENTE';beep(won?740:160,.18);
   }
   const api={ctx,visual,keys,beep,end,
     pauseRound(message){
+      motor.parar();
       state='paused';clearInput();$('action').disabled=false;$('action').textContent='CONTINUAR';
       $('status').textContent=message;
     },
@@ -89,25 +79,28 @@
     hud();
   }
   function reset() {
-    cancelAnimationFrame(frame);clearInput();score=0;state='ready';
-    $('world').disabled=$('wind').disabled=false;
-    engine.init($('world').value,Number($('wind').value));$('status').textContent=' ';$('action').disabled=false;$('action').textContent='COMEÇAR';draw();
+    motor.parar();clearInput();score=0;state='ready';
+    if(id==='pouso'){
+      $('world').disabled=$('wind').disabled=false;
+      engine.init($('world').value,Number($('wind').value));
+    }else engine.init();
+    $('status').textContent=' ';$('action').disabled=false;$('action').textContent='COMEÇAR';draw();
   }
   function start() {
+    if(motor.pausado)return;
     if(state==='lost'||state==='won')reset();
     if(state!=='ready'&&state!=='paused')return;
     if(id==='pouso')$('world').disabled=$('wind').disabled=true;
     state='playing';$('action').textContent=def.action||'EM JOGO';$('action').disabled=!def.action;
-    $('action').blur();$('status').textContent=' ';previous=0;beep(480);
-    frame=requestAnimationFrame(loop);
+    $('action').blur();$('status').textContent=' ';beep(480);
+    motor.iniciar();
   }
-  function loop(t) {
+  function loop(dt) {
     if(state!=='playing')return;
-    const dt=previous?Math.min(.035,(t-previous)/1000):0;previous=t;
-    engine.step(dt,keys);draw();if(state==='playing')frame=requestAnimationFrame(loop);
+    engine.step(dt,keys);draw();
   }
   function down(source,key) {
-    if(state!=='playing'||sources.has(source))return;
+    if(state!=='playing'||motor.pausado||sources.has(source))return;
     sources.set(source,key);
     if(!keys.has(key)){keys.add(key);engine.press?.(key);}
   }
@@ -117,6 +110,7 @@
   }
   const mapping={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',' ':'fire'};
   document.addEventListener('keydown',e=>{
+    if(motor.pausado)return;
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea'))return;
     const key=e.code==='Space'?'fire':mapping[e.key]||mapping[e.key.toLowerCase()];
     if(!key||e.target.tagName==='BUTTON'&&(key==='fire'||e.key==='Enter'))return;
@@ -170,14 +164,13 @@
     const r=canvas.getBoundingClientRect();
     return [(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*360/r.height];
   }
-  let swipe=null;
   canvas.addEventListener('pointerdown',e=>{
-    if(state!=='playing')return;
+    if(state!=='playing'||motor.pausado)return;
     if(id==='comando'){e.preventDefault();canvas.setPointerCapture(e.pointerId);engine.aim(...point(e),true);}
     if(id==='come-come'){swipe={id:e.pointerId,p:point(e)};canvas.setPointerCapture(e.pointerId);}
   });
   canvas.addEventListener('pointermove',e=>{
-    if(state!=='playing')return;
+    if(state!=='playing'||motor.pausado)return;
     if(id==='comando')engine.aim(...point(e),false);
     if(id==='come-come'&&swipe?.id===e.pointerId) {
       const p=point(e),dx=p[0]-swipe.p[0],dy=p[1]-swipe.p[1];
@@ -189,6 +182,7 @@
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(swipe?.id===e.pointerId)swipe=null;});
   ArcadeAtalhos.instalar({
     reiniciar:reset,
+    pausar:motor.alternarPausa,
     espaco(){
       if(state!=='playing'){start();return;}
       if(def.action)down('key:Space','fire');

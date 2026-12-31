@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Campo Minado</title>
-<link rel="stylesheet" href="paleta.css">
-<link rel="stylesheet" href="campo-minado/campo-minado.css">
-<link rel="stylesheet" href="interface.css">
-<link rel="stylesheet" href="controles.css">
+<link rel="stylesheet" href="../compartilhados/paleta.css">
+<link rel="stylesheet" href="../compartilhados/campo-minado.css">
+<link rel="stylesheet" href="../compartilhados/interface.css">
+<link rel="stylesheet" href="../compartilhados/controles.css">
+</head>
+<body>
 <div class="phone"><main>
 <h1>CAMPO MINADO</h1>
 <div class="settings">
@@ -20,8 +23,10 @@ REINICIAR<svg id="face" viewBox="0 0 28 20" aria-hidden="true"></svg></button><s
 <div class="controls"><button class="key active" id="dig">ABRIR</button><button class="key" id="flag">MARCAR</button></div>
 <p id="status" aria-live="polite"></p>
 </main></div>
-<script src="sprites/campo-minado.js"></script>
-<script src="atalhos.js"></script>
-<script src="campo-minado/campo-minado.js"></script>
-<script src="frame-size.js"></script>
+<script src="../sprites/campo-minado.js"></script>
+<script src="../compartilhados/atalhos.js?v=3"></script>
+<script src="../compartilhados/motor.js?v=3"></script>
+<script src="campo-minado.js"></script>
+<script src="../compartilhados/frame-size.js"></script>
+</body>
 </html>

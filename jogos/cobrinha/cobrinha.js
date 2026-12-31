@@ -5,10 +5,12 @@ const palette={
  dark:paletteStyle.getPropertyValue('--game-dark').trim()
 };
 const dirs = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
-let snake, direction, next, food, points, over, started, movementTimer, nextTick, boost;
+let snake, direction, next, food, points, over, started, remainingMs, boost;
+const motor=ArcadeMotor.criar({atualizar:advance,limparEntrada:releaseBoost});
 const actionButton=document.querySelector('#action');
 let boostPointer=null, boostSpace=false;
 let pressedDuringGame=false;
+// Sorteia a comida entre as casas desocupadas. Sem casa livre, a partida foi vencida.
 function placeFood() {
   const free = [];
   for (let y=0;y<20;y++) for (let x=0;x<20;x++)
@@ -38,7 +40,7 @@ function sound(kind){
   }catch(e){}
 }
 function reset() {
-  clearTimeout(movementTimer);
+  motor.parar();
   lockSpeed(false);
   snake=[[5,10],[4,10],[3,10]]; direction=next=dirs.right;
   points=0; over=false; started=false; boost=false; food=[snake[0][0]+6,snake[0][1]-3];
@@ -51,20 +53,21 @@ function movementDelay() {
   const normal=document.querySelector('#speed').value==='slow'?230:150;
   return boost?normal/2:normal;
 }
-function scheduleMovement(delay) {
-  nextTick=performance.now()+delay;
-  movementTimer=setTimeout(()=>{
+// Acumula o tempo da partida. Cada intervalo completo movimenta a cobrinha uma casa.
+function advance(dt) {
+  remainingMs-=dt*1000;
+  while(remainingMs<=0&&started&&!over){
+    remainingMs+=movementDelay();
     step();
-    if(started&&!over)scheduleMovement(movementDelay());
-  },delay);
+  }
 }
+// Preserva a fração do passo já percorrida quando a velocidade muda.
 function setBoost(active) {
   if(!started||over||boost===active)return;
   const previousDelay=movementDelay();
-  const remaining=Math.max(0,Math.min(1,(nextTick-performance.now())/previousDelay));
+  const remaining=Math.max(0,Math.min(1,remainingMs/previousDelay));
   boost=active;
-  clearTimeout(movementTimer);
-  scheduleMovement(remaining*movementDelay());
+  remainingMs=remaining*movementDelay();
   document.querySelector('#status').textContent=boost?'Velocidade 2×':' ';
 }
 function start() {
@@ -73,17 +76,19 @@ function start() {
   started=true;lockSpeed(true);sound('start');
   actionButton.textContent='ACELERAR';
   document.querySelector('#status').textContent=' ';
-  clearTimeout(movementTimer);scheduleMovement(movementDelay());
+  remainingMs=movementDelay();
+  motor.iniciar();
 }
 function end(message) {
-  over=true;started=false;boost=false;clearTimeout(movementTimer);lockSpeed(false);
+  over=true;started=false;boost=false;motor.parar();lockSpeed(false);
   boostPointer=null;boostSpace=false;
   actionButton.textContent='INICIAR';
   document.querySelector('#status').textContent=message;
 }
+// A direção fica na fila até o próximo passo. Voltar diretamente sobre o corpo é bloqueado.
 function turn(name) {
   const d=dirs[name];
-  if (over || (d[0]===-direction[0] && d[1]===-direction[1])) return;
+  if (motor.pausado || over || (d[0]===-direction[0] && d[1]===-direction[1])) return;
   if(!started)start();
   else if(next!==d)sound('turn');
   next=d; started=true;
@@ -94,6 +99,7 @@ function step() {
   direction=next;
   const head=[snake[0][0]+direction[0],snake[0][1]+direction[1]];
   const [x,y]=head, eating=food && x===food[0] && y===food[1];
+  // Se não houver crescimento, a cauda sai neste passo e sua casa pode ser ocupada.
   const body=eating ? snake : snake.slice(0,-1);
   if (x<0 || x>=20 || y<0 || y>=20 || body.some(p=>p[0]===x && p[1]===y)) {
     end('Fim de jogo!');sound('lose');return;
@@ -117,7 +123,7 @@ actionButton.addEventListener('click',e=>{
   if(!started&&(e.detail===0||!pressedDuringGame))start();
 });
 actionButton.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
+  if(e.button!==0||motor.pausado)return;
   pressedDuringGame=started;
   if(!started||boostPointer!==null)return;
   actionButton.setPointerCapture(e.pointerId);
@@ -136,7 +142,8 @@ document.querySelector('#speed').onchange=reset;
 ArcadeAtalhos.instalar({
  aviso:'R reinicia · Segure ACELERAR ou Espaço para acelerar 2×',
  reiniciar:reset,
- espaco(){if(!started)start();boostSpace=true;setBoost(true)}
+ pausar:motor.alternarPausa,
+ espaco(){if(motor.pausado)return;if(!started)start();boostSpace=true;setBoost(true)}
 });
 window.addEventListener('keyup',e=>{
   if(e.code!=='Space'&&e.key!==' ')return;

@@ -38,3 +38,6 @@
 }
 .snake-hud #reset {grid-column:2;margin:0;padding:6px 8px}
 .shortcut-help {text-align:center;font-size:11px;margin:8px 0 0;color:var(--game-dark)}
+.pause-row {display:flex;justify-content:center;margin:8px 0 0}
+.pause-control {min-height:36px;padding:5px 10px;font:inherit;font-size:12px;font-weight:bold}
+.pause-control:disabled {opacity:.55;cursor:default}

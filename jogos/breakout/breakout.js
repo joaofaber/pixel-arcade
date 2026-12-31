@@ -3,6 +3,7 @@ if (game === 'breakout') {
   function paddleOutline(x,width=60){
    return BreakoutSprites.paddleOutline(x,314,width);
   }
+  // Encontra o ponto da raquete mais próximo da bola. A normal é a direção perpendicular à borda que foi atingida.
   function bounceOffPaddle(ball,paddleX,width){
    const points=paddleOutline(paddleX,width),radius=4;
    let inside=true,best=Infinity,contact=null,normal=null;
@@ -26,6 +27,7 @@ if (game === 'breakout') {
    ball.x=contact[0]+nx*(radius+.1);ball.y=contact[1]+ny*(radius+.1);
    const speedInto=ball.vx*nx+ball.vy*ny;
    if(speedInto>=0)return;
+   // No topo, o ponto de impacto controla o ângulo de saída. Nas laterais, a bola reflete pela normal.
    if(ny<-.7&&ball.vy>0){
     const speed=Math.hypot(ball.vx,ball.vy);
     const angle=Math.max(-1.1,Math.min(1.1,(ball.x-paddleX-width/2)/(width/2)*1.1));
@@ -50,6 +52,7 @@ if (game === 'breakout') {
    const center=m.p+m.pWidth/2;
    m.pWidth=width;m.p=Math.max(0,Math.min(W-width,center-width/2));
   }
+  // Raquete larga e câmera lenta têm seus próprios temporizadores. A multibola cria trajetórias novas até o limite de três.
   function applyBreakoutPower(m,type){
    if(type==='multi'&&m.balls.length>=3)type=m.powerTime>0?'slow':'wide';
    if(type==='wide'){
@@ -68,6 +71,7 @@ if (game === 'breakout') {
   }
   function advanceBreakoutBall(b,m,dt){
    const motion=dt*(m.slowTime>0 ? .6 : 1);
+   // Divide o movimento em passos de até dois pixels para a bola não saltar por cima dos blocos.
    const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*motion/2));
    for(let i=0;i<steps;i++){
     const ox=b.x,oy=b.y;
@@ -84,6 +88,7 @@ if (game === 'breakout') {
       break;
      }
      m.fx.push({x:brick.x+20,y:brick.y+7,t:0,width:40});brick.alive=false;score+=10;
+     // A cada três blocos destruídos, sorteia um poder entre os que ainda restam no conjunto.
      if(--m.untilPower===0&&m.bricks.some(other=>other.alive)){
       m.untilPower=3;
       if(!m.powerBag.length)m.powerBag=['wide','multi','slow'];

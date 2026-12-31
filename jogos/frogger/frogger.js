@@ -2,6 +2,7 @@ if (game === 'frogger') {
   // Frogger
   const goalCenters=[39,105,171,237,303];
   const laneY=r=>4+r*22;
+  // Gera faixas de veículos e de plataformas do rio com sentidos alternados.
   function makeLanes(){
    return Array.from({length:11},(_,i)=>{
     const water=i<5, row=water?i+1:i+2;
@@ -26,6 +27,7 @@ if (game === 'frogger') {
    if(!lives){finish(false,'O sapo perdeu todas as vidas.');return}
    resetFrog();pauseRound();
   }
+  // Verifica as cópias da faixa para detectar objetos que cruzam as bordas.
   function objectAt(lane,x){
    const center=x;
    for(const obj of lane.objects)for(const shift of [-lane.period,0,lane.period]){
@@ -39,6 +41,7 @@ if (game === 'frogger') {
    press(k){
     const m=model,d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k];if(!d||m.safe>0)return;
     m.x=Math.max(12,Math.min(308,m.x+d[0]*22));m.row=Math.max(0,Math.min(13,m.row+d[1]));beep(350);
+    // Cada chegada ocupa um destino. É preciso preencher cinco destinos diferentes.
     if(m.row===0){
      const goal=goalCenters.findIndex(x=>Math.abs(x-m.x)<=15);
      if(goal<0||m.goals.has(goal)){loseFrog();return}
@@ -58,6 +61,7 @@ if (game === 'frogger') {
     const lane=m.lanes.find(l=>l.row===m.row);
     if(!lane)return;
     const obj=objectAt(lane,m.x);
+    // No rio, o sapo acompanha a plataforma. Na estrada, entrar em contato com um veículo custa uma vida.
     if(lane.water){
      const submerged=lane.turtle&&Math.floor(m.time/2)%5===4;
      if(!obj||submerged){loseFrog();return}

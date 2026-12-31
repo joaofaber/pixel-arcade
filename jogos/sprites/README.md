@@ -10,7 +10,7 @@ Esta pasta reúne os desenhos usados pelos jogos. A lógica de movimento e de co
 - `breakout-geometry.js` compartilha o formato da bola e da raquete com a capa. `breakout.js` desenha a raquete no jogo.
 - `cobrinha.js` desenha a cobra e a comida.
 - `campo-minado.js` contém os ícones do tabuleiro.
-- `stacker.css` e `stacker-classico.css` definem a aparência dos blocos.
+- `stacker.css` define a aparência dos blocos.
 - `common.js` contém funções de desenho compartilhadas pelo arcade.
 
 Os desenhos são feitos com código, sem arquivos de imagem. Para mudar um veículo do Frogger, edite sua função em `frogger.js`.

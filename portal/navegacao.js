@@ -29,7 +29,7 @@ window.addEventListener('keyup',event=>{
  }
 },true);
 function route(){
- const id=location.hash.slice(1),g=games.find(item=>item.id===(id==='flappy'||id==='pulso'?'impulso':id));
+ const id=location.hash.slice(1),g=games.find(item=>item.id===id);
  const previousGame=activeGame;
  if(!previousGame&&g)libraryScroll=window.scrollY;
  activeGame=g?g.id:null;
