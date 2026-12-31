@@ -1,5 +1,7 @@
 # Pixel Arcade
 
+[Jogar Pixel Arcade online](https://joaofaber.github.io/pixel-arcade/)
+
 Abra `index.html` no navegador. O portal usa HTML, CSS e JavaScript sem instalação ou compilação. Para publicar, mantenha `index.html`, `portal/` e `jogos/` juntos.
 
 ## Onde editar
